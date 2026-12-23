@@ -265,7 +265,7 @@ function viewCanonGraph(query) {
     const more = all.length - kids.length;
     return `<section class="cg-row${kids.length ? "" : " is-alone"}" id="cg-${esc(n.id)}">${graphNode(n, all.length, more)}${kids.length
       ? `${edges(kids)}<ul class="cg-kids">${kids.map(kidItem).join("")}</ul>`
-      : '<p class="cg-none hint">派生したESはまだありません</p>'}</section>`;
+      : '<p class="cg-none hint">派生したESはまだありません。</p>'}</section>`;
   }).join("")}</div>`;
   if (orphans.length && !key) {
     html += `<details class="note-missing cg-orphans"><summary>まだ正典につないでいないES<span class="count">${orphans.length}</span></summary>
@@ -303,7 +303,7 @@ function viewCanonNode(id) {
   html += n.versions.map(versionCard).join("");
   html += `</div><aside class="theme-refs">`;
   if (n.facts.length) {
-    html += `<h2 class="sec">事実</h2><p class="sec-hint hint">ESに書く事実は、ここにあるものだけを使います。ないものは【】にします。</p>`;
+    html += `<h2 class="sec">事実</h2><p class="sec-hint hint">ESにはここにある事実だけを使います。ないものは【】にします。</p>`;
     html += n.facts.map((f) => `<details class="ref fact"${f.head === "事実" ? " open" : ""}><summary>${esc(f.head)}${f.head.startsWith("まだ分からない") && n.unknown ? `<small>${n.unknown}件</small>` : ""}</summary><div class="md">${renderMarkdown(f.body, { dir: "profile" })}</div></details>`).join("");
   }
   html += `<h2 class="sec">派生した各社のES<span class="count">${kids.length}</span></h2>

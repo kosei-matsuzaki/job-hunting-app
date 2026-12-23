@@ -86,7 +86,7 @@ const builders = {
     const p = programOf(c, pid);
     if (!p) return "";
     const r = resultEvent(c, pid);
-    return shell("結果の連絡の予定日", `${c.name}　${p.step || p.title || ""}`, `<form class="result-form-m" data-result="${esc(c.slug)}:${esc(pid)}">
+    return shell("結果の連絡日", `${c.name}　${p.step || p.title || ""}`, `<form class="result-form-m" data-result="${esc(c.slug)}:${esc(pid)}">
       <p class="hint">案内に「○日までに連絡」とあれば、その日を入れてください。カレンダーに出ます。分からなければ目安で。</p>
       <div class="rb-quick">${[[7, "1週間後"], [14, "2週間後"], [30, "1か月後"]]
         .map(([d, l]) => `<button type="button" class="mini" data-result-in="${esc(c.slug)}:${esc(pid)}:${d}">${l}<small>${esc(fmtDate(isoOf(addDays(today(), d))))}</small></button>`)
@@ -197,7 +197,7 @@ export async function deleteFromModal(t) {
     const [slug, pid] = t.dataset.delProg.split(":");
     const c = bySlug(slug);
     const p = programOf(c, pid);
-    if (!p || !confirm(`選考ルート「${p.title || p.kind}」を削除します。このルートの予定は残り、選考ルートは「指定なし」になります。`)) return;
+    if (!p || !confirm(`選考ルート「${p.title || p.kind}」を削除します。このルートの予定は、選考ルートを「指定なし」にして残します。`)) return;
     closeModal();
     await commit(() => {
       const x = bySlug(slug);

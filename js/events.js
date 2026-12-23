@@ -200,7 +200,7 @@ document.addEventListener("change", (ev) => {
     const flow = programOf(c, t.value)?.flow || [];
     fs.querySelector(".ev-step")?.remove();
     if (flow.length) {
-      t.closest("label").insertAdjacentHTML("afterend", `<label class="ev-step">段階（選ぶと、その段階の締切・日程としてルートの中に出る）<select name="step"><option value="">指定なし（予定と記録に出る）</option>${flow.map((s) => `<option>${esc(s)}</option>`).join("")}</select></label>`);
+      t.closest("label").insertAdjacentHTML("afterend", `<label class="ev-step">段階（選ぶと、ルートのその段階の締切・日程になる）<select name="step"><option value="">指定なし（予定と記録に出る）</option>${flow.map((s) => `<option>${esc(s)}</option>`).join("")}</select></label>`);
     }
   }
   // 予定の追加: 企業を選んだら、その企業の選考ルートを選べるようにする

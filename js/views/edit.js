@@ -28,7 +28,7 @@ export function eventFieldset(e = {}, programs = [], removable = true) {
   // 選考ルートが決まっていて段階があれば、どの段階の予定かを選べる（その段階の締切として、ルートの中に出る）
   const flow = programs.find((p) => p.id === e.program)?.flow || [];
   const stepSel = flow.length
-    ? `<label class="ev-step">段階（選ぶと、その段階の締切・日程としてルートの中に出る）<select name="step"><option value="">指定なし（予定と記録に出る）</option>${flow
+    ? `<label class="ev-step">段階（選ぶと、ルートのその段階の締切・日程になる）<select name="step"><option value="">指定なし（予定と記録に出る）</option>${flow
       .map((s) => `<option${s === e.step ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>`
     : "";
   return `
