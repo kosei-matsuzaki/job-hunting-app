@@ -16,7 +16,7 @@ export function programFieldset(p = {}) {
       </div>
       <label>名前<input name="title" value="${esc(p.title || "")}" placeholder="例: エンジニア職 本選考 / 冬季インターン"></label>
       <label>受付期間・時期<input name="period" value="${esc(p.period || "")}" placeholder="例: 2026/10/1〜通年"></label>
-      <label>選考フロー（「、」区切り。1つずつ段階の欄になる）<input name="flow" value="${esc((p.flow?.length ? p.flow : DEFAULT_FLOW).join("、"))}"></label>
+      <label>選考フロー（「、」で区切ると、1つずつ段階の欄になる）<input name="flow" value="${esc((p.flow?.length ? p.flow : DEFAULT_FLOW).join("、"))}"></label>
       <label>選考プロセスの説明<textarea name="process" rows="3">${esc(p.process || "")}</textarea></label>
       <label>募集ページURL<input type="url" name="url" value="${esc(p.url || "")}" autocapitalize="off"></label>
       <label>エントリーURL<input type="url" name="entryUrl" value="${esc(p.entryUrl || "")}" autocapitalize="off"></label>
@@ -89,7 +89,7 @@ export function viewEdit(slug) {
 
       <h2 class="sec">そのほか</h2>
       <section class="sheet form-sheet">
-        <label>メモ（Markdown。調べたこと・出典・リンクなど）<textarea name="memo" rows="10">${esc(c.memo || "")}</textarea></label>
+        <label>メモ（Markdown で、調べたこと・出典・リンクなど）<textarea name="memo" rows="10">${esc(c.memo || "")}</textarea></label>
         <label>やること（1行に1つ。企業ページでチェックすると消える）<textarea name="todo" rows="3">${esc(c.todo.join("\n"))}</textarea></label>
       </section>
 

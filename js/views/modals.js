@@ -190,7 +190,7 @@ export async function deleteFromModal(t) {
     const [slug, pid] = t.dataset.delProg.split(":");
     const c = bySlug(slug);
     const p = programOf(c, pid);
-    if (!p || !confirm(`選考ルート「${p.title || p.kind}」を削除します。このルートの予定は「ルートなし」になります。`)) return;
+    if (!p || !confirm(`選考ルート「${p.title || p.kind}」を削除します。このルートの予定は残り、選考ルートは「指定なし」になります。`)) return;
     closeModal();
     await commit(() => {
       const x = bySlug(slug);

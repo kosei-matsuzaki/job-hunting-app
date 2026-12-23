@@ -11,7 +11,7 @@ export function viewSettings() {
       <label>GitHub トークン（変更するときだけ入力）<input name="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
       <button class="btn primary wide" type="submit">保存して読み込み直す</button>
     </form>
-    <h2 class="sec">この端末から消す</h2>
+    <h2 class="sec">ログアウト</h2>
     <p class="hint">トークンと、端末に残っている企業データ・素材の控えを削除します。</p>
     <button class="btn danger wide" data-logout>この端末からログアウト</button>`;
 }

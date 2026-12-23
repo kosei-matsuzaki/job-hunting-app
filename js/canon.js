@@ -103,7 +103,7 @@ export function canonNodes() {
 
 function nodeRange(lines, id) {
   const start = lines.findIndex((l) => l.startsWith(`## ${id}.`));
-  if (start < 0) throw new Error(`正典に ${id} が見つかりません（別の端末で変わったかもしれません）`);
+  if (start < 0) throw new Error(`正典に ${id} が見つかりません。別の端末で変わったかもしれないので、最新の内容を読み込んでから直してください。`);
   let end = lines.findIndex((l, i) => i > start && /^## /.test(l));
   if (end < 0) end = lines.length;
   return { start, end };

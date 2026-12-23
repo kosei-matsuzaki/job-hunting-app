@@ -121,7 +121,7 @@ export function viewHome() {
           <span class="ar-body">
             <span class="ar-name">${esc(c.name)}</span>
             <span class="ar-prog">${routeMini(p)}<b>${esc(p.step || "")}</b>${c.programs.length > 1 ? kindBadge(p.kind, true) : ""}</span>
-            ${nx ? `<span class="ar-next ${urgency(daysUntil(nx.date))}">${esc(fmtDate(nx.date))} ${esc(nx.title)}<em>${esc(remainText(daysUntil(nx.date)))}</em></span>` : `<span class="ar-next unset" title="企業ページで締切を入れるか、受けたなら「受けた・結果待ち」を押す">次の締切・日程が未登録</span>`}
+            ${nx ? `<span class="ar-next ${urgency(daysUntil(nx.date))}">${esc(fmtDate(nx.date))} ${esc(nx.title)}<em>${esc(remainText(daysUntil(nx.date)))}</em></span>` : `<span class="ar-next unset" title="企業ページで締切を入れるか、受けたなら「受けた・結果待ち」を押す">次の締切・日程は未登録</span>`}
           </span>
         </a></li>`;
     }
@@ -130,7 +130,7 @@ export function viewHome() {
 
   if (waits.length) {
     html += `<section class="card turn-card is-wait" id="wait-card"><h2 class="sec"><span class="turn-tag wait">相手の番</span>結果待ち<span class="count">${waits.length}</span></h2>
-      <p class="hint">確認するだけ。連絡が来たら、企業ページで通過・不合格を押します。</p><ul class="active-list">`;
+      <p class="hint">こちらは連絡を待つだけです。連絡が来たら、企業ページで通過・不合格を押します。</p><ul class="active-list">`;
     for (const { c, p, r } of waits) {
       const w = r && resultWhen(r);
       html += `

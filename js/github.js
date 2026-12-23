@@ -69,5 +69,5 @@ export function explain(e) {
   if (e.status === 403) return "このトークンには権限がありません。Contents の Read and write を付けたトークンにしてください。";
   if (e.status === 404) return `${cfg.repo} にファイルが見つかりません。リポジトリ名とトークンの対象リポジトリを確認してください。`;
   if (e instanceof TypeError) return "GitHub に接続できません。電波の状況を確認してください。";
-  return `読み込みに失敗しました（${e.message}）`;
+  return `GitHub でエラーが起きました（${e.message}）`;
 }

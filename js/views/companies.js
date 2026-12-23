@@ -100,7 +100,7 @@ export function companyRows() {
     p0: "志望度を決めていない企業はありません。",
     dropped: "見送りにした企業はありません。行かないと決めた企業は、企業ページのいちばん下の「この企業を見送る」で、ここに移せます。",
   };
-  if (searching()) return items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">見つかりません。</p>`;
+  if (searching()) return items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">「${esc(ui.cq)}」に当てはまる企業はありません。</p>`;
   return `<p class="hint tab-hint">${hints[tab]}</p>` + (items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">${empty[tab]}</p>`);
 }
 

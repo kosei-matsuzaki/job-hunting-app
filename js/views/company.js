@@ -62,7 +62,7 @@ function resultBox(c, p) {
     <div class="box-head"><span class="cp-wait">結果待ち</span><b>${step}</b>${since}<span class="box-acts">${editBtn(`result:${key}`, "予定日を変える")}</span></div>
     <div class="rb-when"><span class="rb-date">${esc(fmtDate(r.date))}</span><span class="rb-by">までに連絡</span><em>${esc(n < 0 ? "予定日を過ぎた" : remainText(n))}</em></div>
     ${pct != null ? `<div class="rb-bar" role="img" aria-label="予定日まで${pct}%"><i data-css="width:${pct}%"></i></div>` : ""}
-    ${n < 0 ? '<p class="hint">予定日を過ぎました。連絡を確かめて、下のボタンで記録してください。</p>' : ""}
+    ${n < 0 ? '<p class="hint">予定日を過ぎました。連絡を確認して、下の「通過」か「不合格」を押してください。</p>' : ""}
   </div>`;
 }
 
@@ -239,7 +239,7 @@ function timeline(c, p) {
   ].sort((a, b) => b.date.localeCompare(a.date) || (a.ev ? 1 : 0) - (b.ev ? 1 : 0));
   const pastItem = (x) => x.ev
     ? `<li class="tl-ev"><span class="h-date">${esc(fmtDate(x.date))}</span><span class="tl-body"><span class="tl-done">済</span>${routeTag(c, x.ev)}${esc(x.ev.title)}</span>
-        <label class="tl-undo" title="済みを取り消す"><input type="checkbox" checked data-toggle="${slugE}:${x.ev.i}" aria-label="${esc(x.ev.title)} を未完了に戻す"></label>${editBtn(`ev:${slugE}:${x.ev.i}`, `${esc(x.ev.title)} を編集`)}</li>`
+        <label class="tl-undo" title="未完了に戻す"><input type="checkbox" checked data-toggle="${slugE}:${x.ev.i}" aria-label="${esc(x.ev.title)} を未完了に戻す"></label>${editBtn(`ev:${slugE}:${x.ev.i}`, `${esc(x.ev.title)} を編集`)}</li>`
     : `<li><span class="h-date">${esc(fmtDate(x.date))}</span><span class="tl-body">${esc(x.text)}</span></li>`;
   const head = past.slice(0, 20);
   const rest = past.slice(20);

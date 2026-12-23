@@ -49,7 +49,7 @@ document.addEventListener("click", async (ev) => {
   if (t.dataset.drop) {
     const [slug, mode] = t.dataset.drop.split(":");
     const c = bySlug(slug);
-    if (mode === "on" && !confirm(`${c.name} を見送りにします（行かないと決めた企業として、ホーム・予定・志望度のタブから外します）。`)) return;
+    if (mode === "on" && !confirm(`${c.name} を見送りにします。行かないと決めた企業として、ホーム・予定・志望度のタブから外します。`)) return;
     t.disabled = true;
     return dropCompany(slug, mode === "on");
   }
@@ -163,7 +163,7 @@ document.addEventListener("click", async (ev) => {
     state.docCache.clear();
     await Promise.all([loadCompanies(), loadDocList().catch(() => {})]);
     render();
-    if (!state.error) toast("最新の内容にしました");
+    if (!state.error) toast("最新の内容を読み込みました");
     return;
   }
   if (t.hasAttribute("data-logout")) {
@@ -320,7 +320,7 @@ async function onSubmit(form) {
     if (data.events.some((e) => !e.date || !e.title)) return toast("予定には内容と日付の両方を入れてください", true);
     const slug = form.dataset.slug || data.slug;
     const isNew = !form.dataset.slug;
-    if (isNew && bySlug(slug)) return toast(`識別名「${slug}」はもう使われています`, true);
+    if (isNew && bySlug(slug)) return toast(`識別名「${slug}」はもう使われています。別の識別名にしてください`, true);
     delete data.slug;
     button.disabled = true;
     const saved = await commit(() => {

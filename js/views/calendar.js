@@ -87,7 +87,7 @@ export function viewCalendar(sel) {
     html += mineAhead.length ? rows(mineAhead) : `<p class="hint">${past.length ? "これからの" : ""}締切・日程はありません。</p>`;
     if (resultAhead.length) {
       html += `<h2 class="sec turn-sec"><span class="turn-tag wait">相手の番</span>結果の連絡<span class="count">${resultAhead.length}</span></h2>
-        <p class="hint">確認するだけ。この日までに連絡が来る予定です。</p>${rows(resultAhead)}`;
+        <p class="hint">こちらは待つだけです。書いてある日までに連絡が来る予定です。</p>${rows(resultAhead)}`;
     }
     if (past.length) {
       html += `<details class="cal-past"><summary>今日より前の予定<span class="count">${past.length}</span></summary>${rows(past)}</details>`;

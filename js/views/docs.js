@@ -169,7 +169,7 @@ function nodeCard(n, kids) {
 }
 
 export function viewDocs(query = new URLSearchParams()) {
-  let html = `<header class="page-head"><h1 class="page-title">素材</h1><p class="page-sub">ESの文章と事実は<b>正典</b>にまとめてある。設問の種類で絞り、ノードから字数に合う版を選んで各社のESに作り替える。</p></header>`;
+  let html = `<header class="page-head"><h1 class="page-title">素材</h1><p class="page-sub">ESの文章と事実は<b>正典</b>にまとめてあります。設問の種類で絞り込み、ノードから字数に合う版を選んで、各社のESに作り替えます。</p></header>`;
   if (!state.docs) return html + `<p class="hint">読み込み中…</p>`;
   const key = TOPICS.some((t) => t.key === query.get("kind")) ? query.get("kind") : "";
   const nodes = canonNodes();
@@ -282,7 +282,7 @@ function viewCanonGraph(query) {
   const linked = all.filter((x) => x.from.length);
   const orphans = all.filter((x) => !x.from.length).sort((a, b) => coRank(a.path) - coRank(b.path));
   let html = `<a class="back" href="#/docs">素材</a>
-    <header class="page-head"><h1 class="page-title">正典と派生</h1><p class="page-sub">左が正典のノード、右がそこから作った各社のES。ノートの情報の行の「元: K1」でつながる。</p>
+    <header class="page-head"><h1 class="page-title">正典と派生</h1><p class="page-sub">左が正典のノード、右がそこから作った各社のESです。ノートで設問の情報の行に「元: K1」と書くと、線でつながります。</p>
       <p class="cg-stats"><span><b>${nodes.length}</b>ノード</span><span><b>${linked.length}</b>つながったES</span><span><b>${linked.filter((x) => x.state === "sent").length}</b>提出</span>${orphans.length ? `<span><b>${orphans.length}</b>未接続</span>` : ""}</p>
       <p class="cg-legend"><span class="cg-key is-sent">提出したES</span><span class="cg-key is-draft">下書き・以前の版</span><a class="act" href="${docLink(CANON_PATH)}">${ICONS.edit}正典のファイル</a></p></header>`;
   if (!nodes.length) return html + `<p class="hint">${loadingNote() || "正典がまだありません。"}</p>`;
@@ -294,11 +294,11 @@ function viewCanonGraph(query) {
     const more = all.length - kids.length;
     return `<section class="cg-row${kids.length ? "" : " is-alone"}" id="cg-${esc(n.id)}">${graphNode(n, all.length, more)}${kids.length
       ? `${edges(kids)}<ul class="cg-kids">${kids.map(kidItem).join("")}</ul>`
-      : '<p class="cg-none hint">まだ派生したESはない</p>'}</section>`;
+      : '<p class="cg-none hint">派生したESはまだありません</p>'}</section>`;
   }).join("")}</div>`;
   if (orphans.length && !key) {
     html += `<details class="note-missing cg-orphans"><summary>まだ正典につないでいないES<span class="count">${orphans.length}</span></summary>
-      <p class="hint">ノートの設問の情報の行に「元: K1」を書くと、上のノードの右に並ぶ。</p><ul class="cg-kids">${orphans.map(kidItem).join("")}</ul></details>`;
+      <p class="hint">ノートで設問の情報の行に「元: K1」と書くと、上のノードの右に並びます。</p><ul class="cg-kids">${orphans.map(kidItem).join("")}</ul></details>`;
   }
   return html;
 }
@@ -331,7 +331,7 @@ function canonForm(n, v, isNew) {
 function viewCanonNode(id, query) {
   const doc = state.docCache.get(CANON_PATH);
   const n = canonNodes().find((x) => x.id === id);
-  if (!n) return `<a class="back" href="${canonLink()}">正典と派生</a><p class="hint">${doc || !state.docs ? "見つかりません。" : "読み込み中…"}</p>`;
+  if (!n) return `<a class="back" href="${canonLink()}">正典と派生</a><p class="hint">${doc || !state.docs ? "このノードは見つかりません。" : "読み込み中…"}</p>`;
   const editing = query.get("edit");
   const isNew = query.has("new");
   const target = editing && n.versions.find((v) => v.head === editing);
@@ -351,11 +351,11 @@ function viewCanonNode(id, query) {
   html += n.versions.map((v) => (v === target ? canonForm(n, v, false) : versionCard(n, v))).join("");
   html += `</div><aside class="theme-refs">`;
   if (n.facts.length) {
-    html += `<h2 class="sec">事実</h2><p class="sec-hint hint">ESに書く事実はここにあるものだけ。ないものは【】にする。</p>`;
+    html += `<h2 class="sec">事実</h2><p class="sec-hint hint">ESに書く事実は、ここにあるものだけを使います。ないものは【】にします。</p>`;
     html += n.facts.map((f) => `<details class="ref fact"${f.head === "事実" ? " open" : ""}><summary>${esc(f.head)}${f.head.startsWith("まだ分からない") && n.unknown ? `<small>${n.unknown}件</small>` : ""}</summary><div class="md">${renderMarkdown(f.body, { dir: "profile" })}</div></details>`).join("");
   }
   html += `<h2 class="sec">派生した各社のES<span class="count">${kids.length}</span></h2>
-    <ul class="pieces">${kids.map(pieceItem).join("") || `<li class="hint">${loadingNote() || "まだありません。各社のノートの情報の行に「元: " + esc(n.id) + "」を書くとここに出る。"}</li>`}</ul>`;
+    <ul class="pieces">${kids.map(pieceItem).join("") || `<li class="hint">${loadingNote() || "まだありません。各社のノートで、設問の情報の行に「元: " + esc(n.id) + "」と書くと、ここに出ます。"}</li>`}</ul>`;
   return html + `</aside></div>`;
 }
 
@@ -397,7 +397,7 @@ export function rawSections(text) {
 export function replaceSection(text, k, head, body) {
   const secs = rawSections(text);
   const s = secs[k]?.head === head ? secs[k] : secs.find((x) => x.head === head);
-  if (!s) throw new Error("直している見出しが見つかりません（別の端末で変わったかもしれません）");
+  if (!s) throw new Error("直している見出しが見つかりません。別の端末で変わったかもしれないので、最新の内容を読み込んでから直してください。");
   const lines = text.split("\n");
   lines.splice(s.from, s.to - s.from, ...body.replace(/\s+$/, "").split("\n"), "");
   return lines.join("\n");
@@ -456,7 +456,7 @@ function viewNote(path, doc, c) {
     : "";
   let html = `<a class="back" href="#/docs">素材</a>
     ${c ? `<a class="doc-co" href="#/c/${esc(c.slug)}">${avatar(c)}<span class="doc-co-name">${esc(c.name)}</span>${statePill(companyState(c))}<span class="doc-co-go">企業ページ</span></a>` : ""}
-    <div class="doc-head"><span class="doc-path">${esc(path)}${doc.offline ? "（端末の控え）" : ""}${qs.length ? `<span class="note-count">ES ${qs.length}${sent ? `・提出 ${sent}` : ""}</span>` : ""}</span><a class="icon-btn" href="#/doc/${encodeURIComponent(path)}/edit" aria-label="ノート全体を編集">${ICONS.edit}</a></div>
+    <div class="doc-head"><span class="doc-path">${esc(path)}${doc.offline ? "（端末の控え）" : ""}${qs.length ? `<span class="note-count">ES ${qs.length}${sent ? `・提出 ${sent}` : ""}</span>` : ""}</span><a class="icon-btn" href="#/doc/${encodeURIComponent(path)}/edit" aria-label="ノート全体を直す">${ICONS.edit}</a></div>
     ${tabs}<article class="md note-body">`;
   let h2 = null;
   for (const s of secs) {
@@ -490,7 +490,7 @@ export function viewDoc(path, doc) {
     : "";
   let html = `
     <a class="back" href="${path === CANON_PATH ? canonLink() : "#/docs"}">${path === CANON_PATH ? "正典と派生" : "素材"}</a>
-    <div class="doc-head"><span class="doc-path">${esc(path)}${doc.offline ? "（端末の控え）" : ""}</span><a class="icon-btn" href="#/doc/${encodeURIComponent(path)}/edit" aria-label="編集">${ICONS.edit}</a></div>
+    <div class="doc-head"><span class="doc-path">${esc(path)}${doc.offline ? "（端末の控え）" : ""}</span><a class="icon-btn" href="#/doc/${encodeURIComponent(path)}/edit" aria-label="ファイル全体を直す">${ICONS.edit}</a></div>
     <div class="doc-layout${toc ? " has-toc" : ""}">
     ${toc}
     <article class="md">`;

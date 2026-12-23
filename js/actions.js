@@ -83,7 +83,7 @@ export function statusClick(t) {
     const [slug, pid, next] = t.dataset.state.split(":");
     const p = programOf(bySlug(slug), pid);
     if (!p || p.state === next) return;
-    if (ENDED.has(next) && !confirm(`「${STATES[next].label}」にします。`)) return;
+    if (ENDED.has(next) && !confirm(`「${p.title || p.kind}」を「${STATES[next].label}」にします。`)) return;
     const note = next === "todo" && ENDED.has(p.state) ? "選考中に戻した" : `「${STATES[next].label}」にした`;
     return updateProgram(slug, pid, { state: next }, note);
   }
