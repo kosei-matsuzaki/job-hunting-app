@@ -1,6 +1,6 @@
 // 画面の操作を受け取る
 
-import { addRecord, addTodo, dropCompany, finishTodo, markDone, markWaiting, saveMypage, setResultDate, statusClick, undoable } from "./actions.js";
+import { addRecord, addTodo, dropCompany, finishTodo, markAllDone, markDone, markWaiting, saveMypage, setResultDate, statusClick, undoable } from "./actions.js";
 import { DEFAULT_FLOW, PRIORITY_LABEL } from "./config.js";
 import { commit, DOC_KEY, idle, loadCompanies, loadDocList, newId, normalize } from "./data.js";
 import { addDays, isoOf, isoToday, today } from "./dates.js";
@@ -33,6 +33,7 @@ document.addEventListener("click", async (ev) => {
   }
   if (t.dataset.copy !== undefined) return copy(t.dataset.copy, t.dataset.copyLabel);
   if (t.dataset.done) return markDone(t.dataset.done);
+  if (t.dataset.doneAll) return markAllDone(t.dataset.doneAll.split(","));
   if (t.dataset.state || t.dataset.step || t.dataset.pass) return statusClick(t);
   if (t.dataset.wait) return markWaiting(...t.dataset.wait.split(":"));
   if (t.dataset.resultIn) {
@@ -182,6 +183,7 @@ document.addEventListener("click", (ev) => {
 // ホームのやることの開閉を覚える（toggle は泡立たないので捕捉で受ける）
 document.addEventListener("toggle", (ev) => {
   if (ev.target.matches?.("details.todos")) ui.todosOpen = ev.target.open;
+  if (ev.target.matches?.("#check-card")) ui.checksOpen = ev.target.open;
 }, true);
 
 document.addEventListener("change", (ev) => {

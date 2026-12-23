@@ -467,7 +467,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: 3
 .sheet-inner .btn.wide { margin-top: 14px; }
 
 .sec-hint { margin: -4px 0 4px; font-size: 0.75rem; }
-.week-empty { margin: 4px 0 8px; text-align: center; }
 .error-panel { padding-top: 12px; }
 .skeleton { display: grid; gap: 12px; padding-top: 12px; }
 .skeleton i { display: block; height: 64px; border-radius: 8px; background: var(--sheet-2); animation: pulse 1.4s ease-in-out infinite alternate; }

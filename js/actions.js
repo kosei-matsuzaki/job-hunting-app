@@ -27,6 +27,29 @@ export async function markDone(key, done = true, { undo = true } = {}) {
   if (ok && undo) undoable(done ? "済みにしました" : "未完了に戻しました", () => markDone(key, !done, { undo: false }), ok);
 }
 
+// 期限が過ぎた予定をまとめて済みにする。keys は「slug:i」の並び
+export async function markAllDone(keys) {
+  const targets = keys
+    .map((k) => {
+      const [slug, i] = k.split(":");
+      const e = bySlug(slug)?.events?.[Number(i)];
+      return e && { slug, title: e.title, date: e.date };
+    })
+    .filter(Boolean);
+  if (!targets.length) return;
+  const apply = (done) => () => {
+    for (const t of targets) {
+      const e = bySlug(t.slug)?.events?.find((x) => x.title === t.title && x.date === t.date);
+      if (!e) continue;
+      if (done) e.done = true;
+      else delete e.done;
+    }
+  };
+  const ok = await commit(apply(true), `期限が過ぎた予定 ${targets.length}件を済みに`, { quiet: true });
+  render();
+  if (ok) undoable(`${targets.length}件を済みにしました`, async () => { await commit(apply(false), `期限が過ぎた予定 ${targets.length}件を未完了に`); render(); }, ok);
+}
+
 // その段階の、まだ済んでいない予定（締切・日程）を「内容 @ 日付」で。通過・受けたら済みにする
 const stepKeys = (c, pid, step) => {
   const p = programOf(c, pid);

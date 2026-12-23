@@ -1,10 +1,16 @@
-// 画面: カレンダー
+// 画面: ホームの「月」の表示（カレンダー）。一覧はホーム
 
 import { WD } from "../config.js";
 import { addDays, dayLabel, fmtDate, isoOf, isoToday, parseDate } from "../dates.js";
 import { esc } from "../md.js";
 import { allEvents, byWhen, isEnded, isResult } from "../model.js";
-import { eventRow, evClass, ICONS } from "../parts.js";
+import { evClass, ICONS } from "../parts.js";
+import { agendaRow, viewSwitch } from "./home.js";
+
+// 済んだ予定は、取り消しのチェックだけ
+const doneRow = (e) => `<li class="ag-row is-${evClass(e)} done"><div class="ag-when"><span class="ag-time">${esc(e.time || "")}</span><span class="ag-kind">済み</span></div>
+  <div class="ag-main"><a class="ag-co" href="#/c/${esc(e.c.slug)}${e.p ? `/${esc(e.p.id)}` : ""}"><span>${esc(e.c.name)}</span></a><span class="ag-title">${esc(e.title)}</span></div>
+  <label class="tl-undo" title="未完了に戻す"><input type="checkbox" checked data-toggle="${esc(e.c.slug)}:${e.i}" aria-label="${esc(e.title)} を未完了に戻す"></label></li>`;
 
 export function viewCalendar(sel) {
   const selected = /^\d{4}-\d{2}-\d{2}$/.test(sel || "") ? sel : isoToday();
@@ -31,6 +37,7 @@ export function viewCalendar(sel) {
       <h1 class="page-title">${y}年${m + 1}月</h1>
       <a class="icon-btn" href="#/calendar/${next}" aria-label="次の月">›</a>
       <a class="btn small" href="#/calendar/${isoToday()}">今日</a>
+      ${viewSwitch("month")}
     </header>
     <div class="cal" role="grid" aria-label="${y}年${m + 1}月">
       <div class="cal-row cal-wd" role="row">${[...WD].map((w, i) => `<span role="columnheader" class="${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${w}</span>`).join("")}</div>`;
@@ -65,34 +72,13 @@ export function viewCalendar(sel) {
     <p class="cal-legend"><i class="deadline"></i>締切 <i class="event"></i>日程 <i class="result"></i>結果の連絡（相手の番） <i class="done"></i>済み</p>
     </div><div class="cal-aside">`;
 
-  // 自分の番（締切・日程）を先に、結果の連絡（相手の番）をあとに
+  // 選んだ日の予定。自分の番（締切・日程）を先に、結果の連絡（相手の番）をあとに
   const dayEvents = (byDate.get(selected) || []).sort((a, b) => isResult(a) - isResult(b) || byWhen(a, b));
   html += `<section class="sheet day-sheet">
     <h2 class="day-head">${esc(dayLabel(selected))}</h2>
-    ${dayEvents.length ? `<ul class="ev-list">${dayEvents.map((e) => eventRow(e)).join("")}</ul>` : `<p class="hint">この日の予定はありません。</p>`}
+    ${dayEvents.length ? `<ul class="ag-list">${dayEvents.map((e) => (e.done ? doneRow(e) : agendaRow(e))).join("")}</ul>` : `<p class="hint">この日の予定はありません。</p>`}
     <a class="btn ghost wide" href="#/add/${selected}">${ICONS.plus}この日に予定を追加</a>
   </section>`;
-
-  const monthEvents = events.filter((e) => e.date.startsWith(`${y}-${String(m + 1).padStart(2, "0")}`)).sort(byWhen);
-  if (monthEvents.length) {
-    // 今月なら、今日より前の予定は畳んで下に（これからの予定を先に見せる）
-    const t = isoToday();
-    const ahead = monthEvents.filter((e) => e.date >= t);
-    const past = monthEvents.filter((e) => e.date < t);
-    const rows = (list) => `<ul class="ev-list plain">${list.map((e) => eventRow(e, { date: true })).join("")}</ul>`;
-    // 自分が出す・参加するもの と、結果の連絡を待つだけのもの を分ける
-    const mineAhead = ahead.filter((e) => !isResult(e));
-    const resultAhead = ahead.filter(isResult);
-    html += `<h2 class="sec"><span class="turn-tag mine">自分の番</span>${m + 1}月の予定<span class="count">${mineAhead.length}</span></h2>`;
-    html += mineAhead.length ? rows(mineAhead) : `<p class="hint">${past.length ? "これからの" : ""}締切・日程はありません。</p>`;
-    if (resultAhead.length) {
-      html += `<h2 class="sec turn-sec"><span class="turn-tag wait">相手の番</span>結果の連絡<span class="count">${resultAhead.length}</span></h2>
-        <p class="hint">こちらは待つだけです。書いてある日までに連絡が来る予定です。</p>${rows(resultAhead)}`;
-    }
-    if (past.length) {
-      html += `<details class="cal-past"><summary>今日より前の予定<span class="count">${past.length}</span></summary>${rows(past)}</details>`;
-    }
-  }
   html += `</div></div><div class="fab-space"></div><a class="fab" href="#/add/${selected}" aria-label="予定を追加">${ICONS.plus}</a>`;
   return html;
 }

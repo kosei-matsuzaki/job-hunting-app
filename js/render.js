@@ -32,7 +32,7 @@ export function route() {
 
 export function renderChrome() {
   const [name, , sub] = route().parts;
-  const tab = { c: "companies", new: "companies", doc: "docs", add: "calendar", schedule: "home" }[name] || name;
+  const tab = { c: "companies", new: "companies", doc: "docs", add: "home", calendar: "home", schedule: "home" }[name] || name;
   document.querySelectorAll(".tabs a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.tab === tab));
   document.querySelectorAll(".top a.icon-btn").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${name}`));
   // 画面ごとに幅を変える（フォームや文章は読みやすい幅、一覧やダッシュボードは広く）
@@ -75,7 +75,7 @@ export async function render() {
       const doc = await getDoc(arg);
       if (route().parts[1] !== arg) return; // 読み込み中に別の画面へ移動した
       html = viewDoc(arg, doc);
-    } else html = viewHome();
+    } else html = viewHome(query);
   } catch (e) {
     html = `<p class="error">${esc(e.status ? explain(e) : `表示できませんでした（${e.message}）`)}</p>`;
   }

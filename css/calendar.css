@@ -87,8 +87,13 @@
 }
 
 /* 今月の一覧で畳んだ、今日より前の予定 */
-.cal-past { margin: 10px 0 0; }
-.cal-past > summary { padding: 10px 0; color: var(--muted); font-size: 0.8125rem; font-weight: 700; cursor: pointer; }
 
 /* 月の一覧の「結果の連絡（相手の番）」 */
-.turn-sec { margin-top: 24px; }
+
+/* 締切・日程・結果の連絡・済みの印（月の表示の点と凡例） */
+.cal-dots i, .cal-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; }
+i.deadline { background: var(--shu); }
+i.event { background: var(--ai); }
+i.done { background: var(--faint); }
+i.result { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cal-head .view-switch { margin-left: auto; }
