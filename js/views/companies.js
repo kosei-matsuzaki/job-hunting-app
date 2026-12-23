@@ -71,19 +71,23 @@ export function companyRows() {
     // どのルートにも属さない予定
     const loose = c.events.filter((e) => !e.program || !c.programs.some((p) => p.id === e.program));
     const nx = nextEvent({ events: loose });
+    // カード: 上に企業（名前・志望度・業界と初任給、右上に状況）、中に選考ルート、下にログインのボタン
+    const salary = c.salary ? `初任給 ¥${Number(c.salary).toLocaleString()}` : ui.sort === "salary" ? "初任給 不明" : "";
+    const meta = [c.industry ? `<span class="co-ind"><i class="ind-dot ${IND_CLASS[c.industry] || "other"}"></i>${esc(c.industry)}</span>` : "", salary ? `<span class="co-salary">${esc(salary)}</span>` : ""].join("");
     return `
-      <li class="co-item${isDropped(c) ? " is-dropped" : ""}">
+      <li class="co-item co-card st-${companyStatus(c).k}${isDropped(c) ? " is-dropped" : ""}">
         <a class="co-row" href="#/c/${esc(c.slug)}">
           ${avatar(c)}
           <span class="co-body">
-            <span class="co-top"><span class="co-name">${esc(c.name)}</span>${stars(c)}${statusTag(c)}</span>
-            ${ui.sort === "salary" ? `<span class="co-salary">${c.salary ? `初任給 ¥${Number(c.salary).toLocaleString()}` : "初任給 不明"}</span>` : ""}
+            <span class="co-top"><span class="co-name">${esc(c.name)}</span>${stars(c)}</span>
+            ${meta ? `<span class="co-meta">${meta}</span>` : ""}
           </span>
+          ${statusTag(c)}
         </a>
-        ${hasLogin(c) ? `<div class="co-login">${loginButtons(c)}</div>` : ""}
         ${shown.length || hidden ? `<ul class="cp-list">${shown.map((p) => `<li>${progRow(c, p)}</li>`).join("")}${hidden ? `<li class="cp-more">ほかに終了 ${hidden}件</li>` : ""}</ul>` : ""}
         ${checkLine(c)}
         ${nx ? `<p class="co-next ${urgency(daysUntil(nx.date))}"><span>${esc(fmtDate(nx.date))}</span>${esc(nx.title)}<em>${esc(remainText(daysUntil(nx.date)))}</em></p>` : ""}
+        ${hasLogin(c) ? `<div class="co-login">${loginButtons(c, true)}</div>` : ""}
       </li>`;
   };
   const hints = {

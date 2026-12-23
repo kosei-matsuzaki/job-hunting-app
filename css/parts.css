@@ -202,7 +202,7 @@
 .route-mini .st.now { border-color: var(--ink); background: linear-gradient(135deg, var(--ink) 50%, transparent 50%); }
 
 @media (min-width: 760px) {
-  .co-list, .doc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 32px; }
+  .doc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 32px; }
 }
 
 /* 選考ルートの行（企業一覧・企業ページ）。1行に印は1つだけ。
@@ -241,7 +241,6 @@
 .cp-when.is-wait b { font-family: var(--font); font-size: 0.8125rem; font-weight: 700; }
 .cp-row.st-skip, .cp-row.st-declined, .cp-row.st-rejected { opacity: 0.55; }
 .cp-more { padding: 2px 0 0; color: var(--faint); font-size: 0.75rem; }
-.co-item > .co-next { margin: -6px 0 0; padding: 0 0 12px 52px; }
 
 /* 企業一覧のログイン: 名前の行の右に、小さなアイコンで */
 .lg-btn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }

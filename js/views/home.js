@@ -7,7 +7,7 @@ import { esc } from "../md.js";
 import { byWhen, companyStatus, flowIndex, isEnded, isResult, isUndated, isWaiting, liveEvents, nextEvent, pendingResult, resultEvent, routeOfEvent, sinceChecked, stageOf } from "../model.js";
 import { avatar, ICONS } from "../parts.js";
 import { state, ui } from "../store.js";
-import { actButton, agendaRow, homeHref, stageTag } from "./agenda.js";
+import { agendaRow, homeHref, memoCheck, stageTag } from "./agenda.js";
 import { monthCard } from "./calendar.js";
 
 const FILTERS = { "": "すべて", mine: "自分の番", wait: "結果待ち" };
@@ -38,7 +38,7 @@ function noDateItems(f) {
   if (f !== "wait") {
     for (const e of tasks) {
       const p = routeOfEvent(e.c, e);
-      items.push({ rank: p?.state === "todo" ? 0 : 1, html: ndRow({ c: e.c, p, label: "やること", cls: "is-task", st: stageOf(e.c, e), title: e.title, button: actButton(e.c, e) }) });
+      items.push({ rank: p?.state === "todo" ? 0 : 1, html: ndRow({ c: e.c, p, label: "やること", cls: "is-task", st: stageOf(e.c, e), title: e.title, button: memoCheck(e.c, e) }) });
     }
     // 選考中で自分の番なのに、これからの締切・日程も、やることもないルート
     for (const { c, p } of routes.filter(({ c, p }) => !isWaiting(c, p) && !nextEvent(c, p.id) && !hasTask(c, p))) {

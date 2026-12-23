@@ -76,13 +76,14 @@ export function progRow(c, p, { href = `#/c/${c.slug}/${p.id}`, current = false 
     <span class="cp-kind ${KIND_CLASS[p.kind] || "main"}">${esc(KIND_SHORT[p.kind] || p.kind)}</span><span class="cp-title">${esc(p.title || p.kind)}</span><span class="cp-state">${state}</span>${when}</a>`;
 }
 
-// マイページを開く・ID と PW をコピーするボタン
-export function loginButtons(c) {
+// マイページを開く・ID と PW をコピーするボタン。labels で、アイコンの横に短い名前も出す
+export function loginButtons(c, labels = false) {
   const m = c.mypage;
+  const t = (s) => (labels ? `<span>${s}</span>` : "");
   return [
-    m.url && `<a class="lg-btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" title="マイページを開く" aria-label="${esc(c.name)} のマイページを開く">${ICONS.door}</a>`,
-    m.id && `<button class="lg-btn" data-copy="${esc(m.id)}" data-copy-label="ID" title="IDをコピー" aria-label="${esc(c.name)} のIDをコピー">${ICONS.id}</button>`,
-    m.password && `<button class="lg-btn" data-copy="${esc(m.password)}" data-copy-label="パスワード" title="パスワードをコピー" aria-label="${esc(c.name)} のパスワードをコピー">${ICONS.key}</button>`,
+    m.url && `<a class="lg-btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" title="マイページを開く" aria-label="${esc(c.name)} のマイページを開く">${ICONS.door}${t("マイページ")}</a>`,
+    m.id && `<button class="lg-btn" data-copy="${esc(m.id)}" data-copy-label="ID" title="IDをコピー" aria-label="${esc(c.name)} のIDをコピー">${ICONS.id}${t("ID")}</button>`,
+    m.password && `<button class="lg-btn" data-copy="${esc(m.password)}" data-copy-label="パスワード" title="パスワードをコピー" aria-label="${esc(c.name)} のパスワードをコピー">${ICONS.key}${t("PW")}</button>`,
   ].filter(Boolean).join("");
 }
 

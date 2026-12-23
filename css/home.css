@@ -77,3 +77,7 @@
   .cal-card, .cal-card[open] { margin: 0; padding: 4px 14px 14px; }
   .cal-card > summary { display: none; }
 }
+
+/* 段階のやること: メモなので、右にチェックだけ */
+.memo-check { display: grid; place-items: center; width: 34px; height: 34px; cursor: pointer; }
+.memo-check input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--ink); cursor: pointer; }

@@ -55,32 +55,50 @@
 .sort-pick { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 2px 0 0; color: var(--muted); font-size: 0.8125rem; }
 .sort-pick select { width: auto; min-height: 34px; padding: 4px 10px; }
 
-.co-item { border-bottom: 1px solid var(--rule); }
-.co-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; align-content: start; column-gap: 4px; }
-.co-item > * { grid-column: 1 / -1; }
-.co-item > .co-row { grid-column: 1; grid-template-columns: auto 1fr; border-bottom: 0; }
-.co-item > .co-login { grid-column: 2; grid-row: 1; align-self: start; padding: 15px 0 0; }
+/* 企業のカード: 上に企業と状況、中に選考ルート、下にログインのボタン。
+   左の太い線は会社の状況（選考中は墨、内定は朱、要確認は破線、ほかは罫線の色） */
+.co-list { display: grid; gap: 12px; }
+.co-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--rule);
+  border-radius: 10px;
+  background: var(--sheet);
+}
+.co-card.st-todo { border-left-color: var(--ink); }
+.co-card.st-offer { border-left-color: var(--shu); }
+.co-card.st-check { border-left-style: dashed; border-left-color: var(--ink); }
+.co-card > .co-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 12px 14px 10px; border-bottom: 0; }
+.co-card > .co-row .co-status { align-self: start; margin: 2px 0 0; }
 .co-top { display: flex; align-items: baseline; gap: 4px; }
+.co-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; color: var(--muted); font-size: 0.75rem; }
+.co-ind { display: inline-flex; align-items: center; gap: 5px; }
+.co-card > .cp-list { margin: 0; padding: 8px 14px 10px; border-top: 1px dashed var(--rule); }
+.co-card > .co-check { margin: 0 14px 12px; }
+.co-card > .co-next { margin: 0; padding: 0 14px 12px; }
+.co-card > .co-login { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding: 6px 10px; border-top: 1px solid var(--rule); background: var(--paper); }
+.co-login .lg-btn { display: inline-flex; gap: 6px; text-decoration: none; width: auto; height: 34px; padding: 0 10px; font-size: 0.75rem; font-weight: 700; }
+.co-login .lg-btn svg { width: 17px; height: 17px; }
 /* 1行目に日付と残り日数、内容は折り返して下に */
 .co-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .co-next span { order: -2; flex: none; font-family: var(--num); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .co-next em { order: -1; flex: 1; font-style: normal; font-weight: 700; white-space: nowrap; }
-.co-salary { color: var(--ink); font-family: var(--num); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-/* 一覧の行の右に、マイページを開く・ID と PW のコピー */
-.co-login { display: flex; gap: 0; }
+.co-salary { font-family: var(--num); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .open-dot { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: 0.75rem; font-weight: 700; }
 .open-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
 
-/* 狭い画面: 左の字下げを詰め、ルート名は2行まで見せる */
+/* 狭い画面: ルート名は2行まで見せる */
 @media (max-width: 520px) {
-  .co-item > .cp-list, .co-item > .co-next { padding-left: 12px; }
   .co-item .cp-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 1.4; }
   .co-item .cp-state { align-self: start; }
 }
 
 @media (min-width: 760px) {
   .co-controls { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0 24px; margin-bottom: 6px; }
-  .co-controls .ctabs { grid-template-columns: repeat(4, auto); gap: 20px; margin: 0; }
+  .co-controls .ctabs { grid-template-columns: repeat(5, auto); gap: 20px; margin: 0; }
   .co-controls .ctabs button { padding-inline: 2px; }
   .co-controls .filter-bar { margin-bottom: 6px; }
   .co-controls .chips { grid-column: 1 / -1; flex-wrap: wrap; overflow: visible; margin: 14px 0 0; padding: 0; }
@@ -96,7 +114,6 @@
 
 /* 志望の企業で選考がないとき: いつ確かめたかと「確認した」 */
 .co-check { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: -4px 0 12px; padding: 8px 10px; border: 1px dashed var(--rule); border-radius: 8px; color: var(--muted); font-size: 0.8125rem; }
-.co-item > .co-check { margin-left: 52px; }
 .co-check > span:first-child { color: var(--ink); font-weight: 700; }
 .co-check.stale { border-color: var(--ink); }
 .cc-hint { flex: 1 1 10em; font-size: 0.75rem; }
@@ -104,7 +121,6 @@
 .co-check .mini svg { width: 15px; height: 15px; }
 
 @media (max-width: 520px) {
-  .co-item > .co-check { margin-left: 12px; }
   .ctabs button { font-size: 0.8125rem; }
   .ctabs button span { display: block; margin: 0; font-size: 0.875rem; line-height: 1.2; }
 }
@@ -114,4 +130,8 @@
 .co-status.st-dropped { border-color: transparent; background: none; color: var(--faint); text-decoration: line-through; }
 @media (max-width: 480px) {
   .ctabs button { font-size: 0.8125rem; }
+}
+
+@media (min-width: 760px) {
+  .co-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
 }

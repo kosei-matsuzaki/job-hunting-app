@@ -371,3 +371,4 @@ main[data-view="c"] .card { margin-top: 28px; }
 /* 済んだ予定の状況のボタンは目立たせない（未完了に戻す・直すときだけ使う） */
 .history .ag-act { border-color: transparent; background: none; color: var(--muted); }
 .history .ag-act:hover { border-color: var(--rule); color: var(--ink); }
+.memo-item .ck-when { color: var(--muted); font-family: var(--font); font-size: 0.6875rem; font-weight: 700; }

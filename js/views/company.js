@@ -9,7 +9,7 @@ import { esc, renderMarkdown } from "../md.js";
 import { bySlug, byWhen, defaultProgram, flowIndex, hasLogin, isUndated, isWaiting, programOf, resultEvent, stageOf, stepEvents, stepOf } from "../model.js";
 import { avatar, ICONS, kindBadge, progRow, sortPrograms } from "../parts.js";
 import { state } from "../store.js";
-import { actButton, stageTag } from "./agenda.js";
+import { actButton, memoCheck, stageTag } from "./agenda.js";
 
 // 箇所ごとの編集（鉛筆）と追加（＋）のボタン。押すとその箇所だけのモーダルが開く
 const editBtn = (spec, label) => `<button class="ic-edit" data-modal="${spec}" title="${label}" aria-label="${label}">${ICONS.edit}</button>`;
@@ -21,8 +21,12 @@ const routeTag = (c, e) => {
   return p ? `<span class="tag prog">${esc(KIND_SHORT[p.kind] || p.kind)}</span>` : "";
 };
 
-// これからの予定の1行: 日付（締切・期間・結果の言い方で）｜段階の札と内容｜残り日数｜状況のボタン（済み・編集はその中）
+// これからの予定の1行: 日付（締切・期間・結果の言い方で）｜段階の札と内容｜残り日数｜状況のボタン（済み・編集はその中）。
+// 日付のないやることは段階に付いたメモなので、チェックで消すだけ
 function evItem(c, e) {
+  if (isUndated(e)) {
+    return `<li class="memo-item"><span class="ck-body"><span class="ck-when">やること</span><span class="ck-title">${routeTag(c, e)}${stageTag(stageOf(c, e))}${esc(e.title)}</span></span>${memoCheck(c, e)}</li>`;
+  }
   const w = evWhen(e);
   const r = evRemain(e);
   return `
@@ -71,7 +75,7 @@ function stepBox(c, p, i) {
   const evs = stepEvents(c, p, i);
   const [e, ...more] = evs.filter((x) => !isUndated(x));
   const tasks = evs.filter(isUndated);
-  const taskList = tasks.length ? `<ul class="sb-more sb-tasks">${tasks.map((x) => `<li><span class="h-date">やること</span><span class="tl-body">${esc(x.title)}</span>${actButton(c, x)}</li>`).join("")}</ul>` : "";
+  const taskList = tasks.length ? `<ul class="sb-more sb-tasks">${tasks.map((x) => `<li><span class="h-date">やること</span><span class="tl-body">${esc(x.title)}</span>${memoCheck(c, x)}</li>`).join("")}</ul>` : "";
   if (!e) {
     return `<div class="step-box is-empty"><div class="box-head"><span class="step-tag">締切</span><b>${esc(step)}</b>
       <span class="box-acts">${addBtn(`ev:${key.replace(":", ":new~")}~${i}`, "締切を入れる")}</span></div>${taskList}</div>`;
@@ -194,7 +198,7 @@ function timeline(c, p) {
   }));
   const open = all.filter((e) => !e.done && !isShown(e) && (stepOf(c, e) < 0 || (isUndated(e) && !inBox.has(e.i)))).sort(byWhen);
   const past = [
-    ...all.filter((e) => e.done).map((e) => ({ date: e.date, ev: e })),
+    ...all.filter((e) => e.done && e.date).map((e) => ({ date: e.date, ev: e })),
     ...c.history.map((h) => ({ date: h.date, text: h.text })),
   ].sort((a, b) => b.date.localeCompare(a.date) || (a.ev ? 1 : 0) - (b.ev ? 1 : 0));
   const pastItem = (x) => x.ev

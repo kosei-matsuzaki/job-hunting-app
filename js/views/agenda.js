@@ -19,6 +19,10 @@ export function homeHref({ f = "", d = "" } = {}) {
 export const actButton = (c, e, label = "状況") =>
   `<button class="ag-act" data-sheet="e:${esc(c.slug)}:${e.i}" aria-haspopup="dialog" aria-label="${esc(c.name)} ${esc(e.title)} の状況を変える">${esc(label)}</button>`;
 
+// 段階に付いたやること（日付のない予定）はメモなので、済んだらチェックで消すだけ（元に戻すは知らせから）
+export const memoCheck = (c, e) =>
+  `<label class="memo-check" title="済んだら消す"><input type="checkbox" data-toggle="${esc(c.slug)}:${e.i}" aria-label="${esc(c.name)} ${esc(e.title)} を済みにする"></label>`;
+
 // 段階の札。色は段階の種類で（応募・書類・テスト・面接・最終・説明会）
 export const stageTag = (st, cls = "") => (st.name ? `<span class="stg stg-${st.k}${cls}">${esc(st.name)}</span>` : "");
 
