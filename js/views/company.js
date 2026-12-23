@@ -63,7 +63,7 @@ function resultBox(c, p) {
     <div class="box-head"><span class="cp-wait">結果待ち</span><b>${step}</b>${since}<span class="box-acts">${editBtn(`result:${key}`, "予定日を変える")}</span></div>
     <div class="rb-when"><span class="rb-date">${esc(fmtDate(r.date))}</span><span class="rb-by">までに連絡</span><em>${esc(n < 0 ? "予定日を過ぎた" : remainText(n))}</em></div>
     ${pct != null ? `<div class="rb-bar" role="img" aria-label="予定日まで${pct}%"><i data-css="width:${pct}%"></i></div>` : ""}
-    ${n < 0 ? '<p class="hint">予定日を過ぎました。連絡を確認して、上の「状況」から「通過」か「不合格」を選んでください。</p>' : ""}
+    ${n < 0 ? '<p class="hint">予定日を過ぎました。連絡を確認して、上の「状況を変える」から「通過」か「不合格」を選んでください。</p>' : ""}
   </div>`;
 }
 

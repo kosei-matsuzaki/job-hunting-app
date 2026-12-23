@@ -49,7 +49,7 @@ const builders = {
       <label>新卒採用ページURL<input type="url" name="recruitUrl" value="${esc(c.recruitUrl || "")}" autocapitalize="off"></label>
       <label>初任給（修士・月額、円）<input type="number" name="salary" inputmode="numeric" value="${esc(c.salary || "")}"></label>
       <label>平均年収など（有価証券報告書の値と年度）<input name="avgSalary" value="${esc(c.avgSalary || "")}"></label>
-      <label class="check"><input type="checkbox" name="dropped"${c.dropped ? " checked" : ""}>この企業は見送る（受けない。ホームと志望度のタブから外し、企業一覧の「見送り」にまとめる）</label>
+      <label class="check"><input type="checkbox" name="dropped"${c.dropped ? " checked" : ""}>この企業は見送る（ホームと志望度のタブから外し、企業一覧の「見送り」にまとめる）</label>
     </form>`, { extra: `<button type="button" class="btn danger wide modal-del" data-delete="${esc(c.slug)}">この企業を削除</button>` });
   },
   login(c) {
@@ -87,7 +87,7 @@ const builders = {
     if (!p) return "";
     const r = resultEvent(c, pid);
     return shell("結果の連絡の予定日", `${c.name}　${p.step || p.title || ""}`, `<form class="result-form-m" data-result="${esc(c.slug)}:${esc(pid)}">
-      <p class="hint">案内に「○日までに連絡」とあれば、その日を入れるとカレンダーに出ます。分からなければ目安で。</p>
+      <p class="hint">案内に「○日までに連絡」とあれば、その日を入れてください。カレンダーに出ます。分からなければ目安で。</p>
       <div class="rb-quick">${[[7, "1週間後"], [14, "2週間後"], [30, "1か月後"]]
         .map(([d, l]) => `<button type="button" class="mini" data-result-in="${esc(c.slug)}:${esc(pid)}:${d}">${l}<small>${esc(fmtDate(isoOf(addDays(today(), d))))}</small></button>`)
         .join("")}</div>

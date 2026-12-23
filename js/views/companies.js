@@ -102,7 +102,7 @@ export function companyRows() {
     p2: "受けたい企業はまだありません。企業ページの★を2つにすると、ここに出ます。",
     p1: "様子見の企業はまだありません。企業ページの★を1つにすると、ここに出ます。",
     p0: "志望度を決めていない企業はありません。",
-    dropped: "見送りにした企業はありません。受けないと決めた企業は、企業ページの基本情報（鉛筆）で「見送る」にすると、ここに移ります。",
+    dropped: "見送りにした企業はありません。見送る企業は、企業ページの基本情報（鉛筆）で「この企業は見送る」に印を付けると、ここに移ります。",
   };
   if (searching()) return items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">「${esc(ui.cq)}」に当てはまる企業はありません。</p>`;
   return `<p class="hint tab-hint">${hints[tab]}</p>` + (items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">${empty[tab]}</p>`);
@@ -124,7 +124,7 @@ export function viewCompanies() {
       ${COMPANY_TABS.map((t) => `<button role="tab" data-ctab="${t.v}" aria-selected="${!searching() && t.v === tab}">${t.label}<span>${pool.filter(t.test).length}</span></button>`).join("")}
     </div>
     <div class="filter-bar">
-      <input id="cq" class="search-box" type="search" placeholder="企業名で探す" title="名前で探すと、タブに関係なく全部の企業から出ます（ログイン情報もここから）" value="${esc(ui.cq)}" enterkeyhint="search">
+      <input id="cq" class="search-box" type="search" placeholder="企業名で探す" title="名前を入れると、タブに関係なくすべての企業から探します（ログイン情報もここから）" value="${esc(ui.cq)}" enterkeyhint="search">
       <select id="co-sort" aria-label="並び順">${SORTS.map((o) => `<option value="${o.v}"${o.v === ui.sort ? " selected" : ""}>${o.label}</option>`).join("")}</select>
     </div>
     <div class="chips" role="group" aria-label="業界">

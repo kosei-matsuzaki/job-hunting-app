@@ -39,7 +39,7 @@ export function eventFieldset(e = {}, programs = [], removable = true) {
         .map((p) => `<option value="${esc(p.id)}"${p.id === e.program ? " selected" : ""}>${esc(p.kind)}：${esc(p.title || p.kind)}</option>`)
         .join("")}</select></label>
       ${stepSel}
-      <label>日付（締切・当日。決まっていなければ空のまま。段階の「やること」になる）<input type="date" name="date" value="${esc(e.date || "")}"></label>
+      <label>日付（締切・当日。空のままなら段階の「やること」になる）<input type="date" name="date" value="${esc(e.date || "")}"></label>
       <label>時刻<input type="time" name="time" value="${esc(e.time || "")}"></label>
       <label>開始日（期間のときだけ）<input type="date" name="start" value="${esc(e.start || "")}"></label>
       <label>開始時刻<input type="time" name="startTime" value="${esc(e.startTime || "")}"></label>

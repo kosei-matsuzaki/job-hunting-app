@@ -63,7 +63,7 @@ document.addEventListener("click", async (ev) => {
     t.disabled = true;
     const ok = await commit(() => { const x = bySlug(slug); if (x) x.checked = day; }, `${c.name}: 募集を確認した`, { quiet: true });
     render();
-    if (ok) undoable("確認した日を残しました", async () => { await commit(() => { const x = bySlug(slug); if (!x) return; if (old) x.checked = old; else delete x.checked; }, `${c.name}: 確認の取り消し`); render(); }, ok);
+    if (ok) undoable("確認した日を記録しました", async () => { await commit(() => { const x = bySlug(slug); if (!x) return; if (old) x.checked = old; else delete x.checked; }, `${c.name}: 確認の取り消し`); render(); }, ok);
     return;
   }
   if (t.dataset.delProg || t.dataset.delEv) return deleteFromModal(t);

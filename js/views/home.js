@@ -93,7 +93,7 @@ export function viewHome(query = new URLSearchParams()) {
 
   // 期限が過ぎた予定は1行に畳む。開くと一覧と「すべて済みにする」
   if (overdue.length && f !== "wait") {
-    html += `<details class="overdue" id="overdue"><summary><b>${overdue.length}</b>件、期限が過ぎて済みになっていない予定があります</summary>
+    html += `<details class="overdue" id="overdue"><summary>期限が過ぎて済みになっていない予定が<b>${overdue.length}</b>件あります</summary>
       <div class="overdue-body"><p class="hint">終わったものは「状況」から済みにします。応募しないなら、そのルートを「見送り」にします。</p>
       <ul class="ag-list">${overdue.map((e) => agendaRow(e, { date: true })).join("")}</ul>
       <button class="btn wide" data-done-all="${esc(overdue.map((e) => `${e.c.slug}:${e.i}`).join(","))}">${overdue.length}件をすべて済みにする</button></div></details>`;
