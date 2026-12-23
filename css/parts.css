@@ -74,8 +74,47 @@
   vertical-align: 1px;
 }
 .tag.event { background: var(--ai-soft); color: var(--ai); }
-.tag.tentative { margin: 0 0 0 6px; border: 1px dashed var(--faint); background: none; }
 .tag.prog { padding: 0; background: none; color: var(--faint); }
+/* 選考の段階の色。.stg-* が --st を決め、札・左の線・カレンダーの印がそれを使う */
+.stg-entry { --st: var(--st-entry); }
+.stg-doc { --st: var(--st-doc); }
+.stg-test { --st: var(--st-test); }
+.stg-iv { --st: var(--st-iv); }
+.stg-final { --st: var(--st-final); }
+.stg-event { --st: var(--st-event); }
+.stg-offer { --st: var(--shu); }
+.stg-other { --st: var(--faint); }
+/* 段階の札: 段階の色の文字に、その色を薄く敷く */
+.stg {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--st) 13%, var(--sheet));
+  color: var(--st);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.7;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.is-result .stg { box-shadow: inset 0 0 0 1px var(--st); background: none; }
+/* 状況のボタン（予定の行に1つ。押すと状況のシート） */
+.ag-act {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ag-act:hover { border-color: var(--ink); }
 .tag.wait { margin: 0; border: 1px dashed var(--ink);  /* 結果待ちは相手の番なので破線（.cp-wait と同じ） */ background: none; color: var(--ink); }
 
 /* マイページのパスワード: 押すと表示 */

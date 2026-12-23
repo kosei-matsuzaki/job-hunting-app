@@ -1,6 +1,6 @@
 // 企業・選考ルートの問い合わせ
 
-import { ENDED, STATE_RANK } from "./config.js";
+import { ENDED, STAGES, STATE_RANK } from "./config.js";
 import { daysUntil } from "./dates.js";
 import { state } from "./store.js";
 
@@ -15,13 +15,17 @@ export function companyState(c) {
   return c.programs.map((p) => p.state).sort((a, b) => STATE_RANK[a] - STATE_RANK[b])[0];
 }
 
-// 企業として見送った（行かないと決めた）。dropped にその日を持つ。選考ルートの状況はそのまま残す
+// 企業として見送った。dropped にその日を持つ。選考ルートの状況はそのまま残す
 export const isDropped = (c) => !!c.dropped;
 
 // 終わった企業: 企業として見送ったか、どのルートも見送り・辞退・不合格。予定はホーム・カレンダーに出さない
 export const isEnded = (c) => isDropped(c) || ENDED.has(companyState(c));
 
-const evKey = (e) => e.date + (e.time || "99:99");
+// 日付のない予定（やること）は、日付のあるものより後に
+const evKey = (e) => (e.date || "9999-12-31") + (e.time || "99:99");
+
+// 日付のない予定: 段階に付いた「やること」（アンケートに答える・課題を確かめる など）
+export const isUndated = (e) => !e.date;
 
 export const byWhen = (a, b) => evKey(a).localeCompare(evKey(b));
 
@@ -72,7 +76,7 @@ export const hasLogin = (c) => !!(c.mypage.url || c.mypage.id || c.mypage.passwo
 // それもなく「応募・エントリー・申込」の締切なら最初の段階。結果の連絡は段階に付けない（結果待ちの欄で出す）
 const normText = (s) => String(s || "").toLowerCase().replace(/[\s（）()「」【】]/g, "");
 // ルートが1つだけなら、ルートを指定していない予定もそのルートのものとみなす
-const routeOfEvent = (c, e) => programOf(c, e.program) || (!e.program && c.programs.length === 1 ? c.programs[0] : null);
+export const routeOfEvent = (c, e) => programOf(c, e.program) || (!e.program && c.programs.length === 1 ? c.programs[0] : null);
 export function stepOf(c, e) {
   const p = routeOfEvent(c, e);
   if (!p?.flow.length || e.kind === "result") return -1;
@@ -89,6 +93,17 @@ export function stepOf(c, e) {
   if (best >= 0) return best;
   if ((e.kind || "deadline") === "deadline" && /応募|エントリー|申込|申し込み/.test(e.title) && !/開始|解禁|オープン|公開/.test(e.title)) return 0;
   return -1;
+}
+
+// 予定の段階（色分けと札）。段階に付いていればその名前、結果の連絡ならいまの段階。
+// どれでもなければ題名から種類だけ（説明会など）。k は色の鍵、name は札の文字（なければ札を出さない）
+const stageKey = (name) => STAGES.find((s) => s.re.test(name || ""))?.k || "other";
+export function stageOf(c, e) {
+  const p = routeOfEvent(c, e);
+  const si = stepOf(c, e);
+  const name = si >= 0 ? p.flow[si] : isResult(e) && p?.step ? p.step : "";
+  const k = stageKey(name || e.title);
+  return { k, name: name || STAGES.find((s) => s.k === k)?.label || "" };
 }
 
 // その段階のまだ済んでいない予定（締切・日程）。日付の順

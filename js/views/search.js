@@ -29,7 +29,7 @@ export function searchResults(q) {
   if (!terms.length) return `<p class="hint">企業名・選考ルート・メモ・予定・ESの文章をまとめて探せます。スペースで区切ると、すべてを含むものに絞ります。</p>`;
   const hit = (text) => terms.every((t) => text.toLowerCase().includes(t.toLowerCase()));
   const companies = state.companies.filter((c) =>
-    hit([c.name, c.industry, c.memo, c.avgSalary || "", ...c.todo, ...c.programs.flatMap((p) => [p.kind, p.title, p.process, p.step, STATES[p.state].label, ...p.flow])].join("\n")),
+    hit([c.name, c.industry, c.memo, c.avgSalary || "", ...c.programs.flatMap((p) => [p.kind, p.title, p.process, p.step, STATES[p.state].label, ...p.flow])].join("\n")),
   );
   const events = allEvents().filter((e) => hit(`${e.c.name} ${e.title}`)).sort(byWhen);
   const docs = [];
@@ -41,7 +41,7 @@ export function searchResults(q) {
   if (companies.length) {
     html += `<h2 class="sec">企業<span class="count">${companies.length}</span></h2><ul class="results">${companies
       .map((c) => {
-        const where = [c.memo, ...c.todo, ...c.programs.map((p) => p.process)].find((t) => t && terms.some((x) => t.toLowerCase().includes(x.toLowerCase())));
+        const where = [c.memo, ...c.programs.map((p) => p.process)].find((t) => t && terms.some((x) => t.toLowerCase().includes(x.toLowerCase())));
         return `<li><a href="#/c/${esc(c.slug)}">${highlight(c.name, terms)}</a><span class="co-ind">${esc(c.industry || "")}</span>${where ? `<p>${highlight(snippet(where, terms[0]), terms)}</p>` : ""}</li>`;
       })
       .join("")}</ul>`;

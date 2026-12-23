@@ -27,7 +27,8 @@ export const daysUntil = (s) => Math.round((parseDate(s) - today()) / 86400000);
 // 年は、年をまたいでも前後が分かる範囲（3か月前〜10か月先）なら省く
 const otherYear = (s) => { const n = daysUntil(s); return n < -90 || n > 300; };
 
-export function fmtDate(s, withYear = otherYear(s)) {
+export function fmtDate(s, withYear = s && otherYear(s)) {
+  if (!s) return "";
   const d = parseDate(s);
   const base = `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`;
   return withYear ? `${d.getFullYear()}/${base}` : base;
@@ -43,6 +44,7 @@ export function whenText(e) {
 // sub は、まだ受付が始まっていない締切の受付開始
 export function evWhen(e) {
   const at = (d, t) => fmtDate(d) + (t ? ` ${t}` : "");
+  if (!e.date) return { main: "日付なし", sub: "" };
   if (e.kind === "result") return { main: `${fmtDate(e.date)}までに連絡`, sub: "" };
   if (e.kind === "event") return { main: e.start ? `${at(e.start, e.startTime)} 〜 ${at(e.date, e.time)}` : at(e.date, e.time), sub: "" };
   if (opensOnly(e)) return { main: at(e.date, e.time), sub: "" };
@@ -54,6 +56,7 @@ const opensOnly = (e) => !e.start && /開始|解禁|オープン|公開/.test(e.
 
 // 残りの言い方。日程は始まる日まで数え、期間の途中なら「期間中」
 export function evRemain(e) {
+  if (!e.date) return { text: "", cls: "" };
   const end = daysUntil(e.date);
   if (e.kind === "event" && e.start) {
     const st = daysUntil(e.start);

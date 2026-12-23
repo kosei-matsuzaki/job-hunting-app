@@ -185,7 +185,7 @@ export async function setResultDate(slug, pid, date) {
   render();
 }
 
-// 企業ページで直接書き換えるもの: マイページ・やること・記録
+// 企業ページで直接書き換えるもの: マイページ・記録
 export async function saveMypage(slug, mypage) {
   const c = bySlug(slug);
   if (!c) return;
@@ -209,7 +209,7 @@ export async function dropCompany(slug, on) {
     if (!x.history.some((h) => h.date === day && h.text === note)) x.history = [{ date: day, text: note }, ...x.history];
     x.lastAction = day;
   };
-  const ok = await commit(() => apply(bySlug(slug), on ? day : null, on ? "企業として見送った（行かないと決めた）" : "企業の見送りをやめた"),
+  const ok = await commit(() => apply(bySlug(slug), on ? day : null, on ? "企業として見送った" : "企業の見送りをやめた"),
     `${c.name}: ${on ? "企業として見送り" : "見送りをやめる"}`, { quiet: on });
   render();
   if (ok && on) {
@@ -219,38 +219,8 @@ export async function dropCompany(slug, on) {
         if (!x) return;
         if (old) x.dropped = old;
         else delete x.dropped;
-        x.history = x.history.filter((h) => !(h.date === day && h.text === "企業として見送った（行かないと決めた）"));
+        x.history = x.history.filter((h) => !(h.date === day && h.text === "企業として見送った"));
       }, `${c.name}: 見送りの取り消し`);
-      render();
-    }, ok);
-  }
-}
-
-export async function addTodo(slug, text) {
-  const c = bySlug(slug);
-  if (!c || !text) return;
-  await commit(() => {
-    const x = bySlug(slug);
-    if (x && !x.todo.includes(text)) x.todo = [...x.todo, text];
-  }, `${c.name}: やること「${text}」を追加`, { quiet: true });
-  render();
-}
-
-export async function finishTodo(slug, text, { undo = true } = {}) {
-  const c = bySlug(slug);
-  if (!c) return;
-  const at = c.todo.indexOf(text);
-  const ok = await commit(() => {
-    const x = bySlug(slug);
-    if (x) x.todo = x.todo.filter((t) => t !== text);
-  }, `${c.name}: やること「${text}」を済みに`, { quiet: undo });
-  render();
-  if (ok && undo) {
-    undoable("済みにしました", async () => {
-      await commit(() => {
-        const x = bySlug(slug);
-        if (x && !x.todo.includes(text)) x.todo.splice(Math.max(0, Math.min(at, x.todo.length)), 0, text);
-      }, `${c.name}: やること「${text}」を戻す`);
       render();
     }, ok);
   }

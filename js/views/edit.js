@@ -39,7 +39,7 @@ export function eventFieldset(e = {}, programs = [], removable = true) {
         .map((p) => `<option value="${esc(p.id)}"${p.id === e.program ? " selected" : ""}>${esc(p.kind)}：${esc(p.title || p.kind)}</option>`)
         .join("")}</select></label>
       ${stepSel}
-      <label>日付（締切・当日）<input type="date" name="date" value="${esc(e.date || "")}"></label>
+      <label>日付（締切・当日。決まっていなければ空のまま。段階の「やること」になる）<input type="date" name="date" value="${esc(e.date || "")}"></label>
       <label>時刻<input type="time" name="time" value="${esc(e.time || "")}"></label>
       <label>開始日（期間のときだけ）<input type="date" name="start" value="${esc(e.start || "")}"></label>
       <label>開始時刻<input type="time" name="startTime" value="${esc(e.startTime || "")}"></label>
@@ -90,7 +90,6 @@ export function viewEdit(slug) {
       <h2 class="sec">そのほか</h2>
       <section class="sheet form-sheet">
         <label>メモ（Markdown で、調べたこと・出典・リンクなど）<textarea name="memo" rows="10">${esc(c.memo || "")}</textarea></label>
-        <label>やること（1行に1つ。企業ページでチェックすると消える）<textarea name="todo" rows="3">${esc(c.todo.join("\n"))}</textarea></label>
       </section>
 
       <div class="form-actions save-bar">
@@ -117,7 +116,6 @@ export function readEvent(fs) {
 export function readForm(form) {
   const fd = new FormData(form);
   const get = (k) => String(fd.get(k) ?? "").trim();
-  const lines = (k) => get(k).split("\n").map((s) => s.trim()).filter(Boolean);
   const programs = [...form.querySelectorAll("fieldset.pf")].map((fs) => {
     const v = (n) => fs.querySelector(`[name="${n}"]`).value.trim();
     return {
@@ -143,7 +141,6 @@ export function readForm(form) {
     mypage: { url: get("mpUrl"), id: get("mpId"), password: get("mpPassword") },
     programs,
     events: [...form.querySelectorAll("fieldset.ev")].map(readEvent).filter((e) => e.title || e.date),
-    todo: lines("todo"),
     memo: get("memo"),
   };
 }
@@ -156,7 +153,7 @@ export function viewAddEvent(date, slug, pid) {
     .map((c) => `<option value="${esc(c.slug)}"${c.slug === slug ? " selected" : ""}>${esc(c.name)}</option>`)
     .join("");
   const c = bySlug(slug);
-  const back = c ? `<a class="back" href="#/c/${esc(c.slug)}">${esc(c.name)}</a>` : `<a class="back" href="#/calendar${date ? `/${esc(date)}` : ""}">予定</a>`;
+  const back = c ? `<a class="back" href="#/c/${esc(c.slug)}">${esc(c.name)}</a>` : `<a class="back" href="#/home${date ? `?d=${esc(date)}` : ""}">ホーム</a>`;
   return `
     ${back}
     <h1 class="page-title">予定を追加</h1>

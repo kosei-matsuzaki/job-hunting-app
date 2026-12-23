@@ -5,7 +5,6 @@ import { getDoc, loadAllDocs } from "./data.js";
 import { explain } from "./github.js";
 import { esc } from "./md.js";
 import { cfg, state, store, ui } from "./store.js";
-import { viewCalendar } from "./views/calendar.js";
 import { companyPool, companyRows, currentTab, searching, viewCompanies } from "./views/companies.js";
 import { viewCompany } from "./views/company.js";
 import { viewCanon, viewDoc, viewDocs } from "./views/docs.js";
@@ -60,8 +59,9 @@ export async function render() {
   const [name, arg, sub] = parts;
   let html;
   try {
-    if (name === "calendar") html = viewCalendar(arg);
-    else if (name === "companies") html = viewCompanies();
+    // 以前の予定のタブ（#/calendar/<日>）は、その日を選んだホームに
+    if (name === "calendar") return void location.replace(`#/home${arg ? `?d=${encodeURIComponent(arg)}` : ""}`);
+    if (name === "companies") html = viewCompanies();
     else if (name === "c" && arg && sub === "edit") html = viewEdit(arg);
     else if (name === "c" && arg) html = viewCompany(arg, sub);
     else if (name === "new") html = viewEdit(null);

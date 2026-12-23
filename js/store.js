@@ -21,8 +21,8 @@ export const ui = {
   sort: store.get("jh.sort") || "deadline",
   cq: "",
   q: "",
-  checksOpen: false, // ホームの「志望で選考がない企業」を開いているか
-  todosOpen: false, // ホームのやることを開いているか（済みにして描き直しても閉じないように）
+  moreOpen: false, // ホームの「日付が決まっていないこと」の続きを開いているか（済みにして描き直しても閉じないように）
+  calOpen: false, // 狭い画面で、ホームのカレンダーを開いているか
 };
 
 export const state = {

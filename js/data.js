@@ -11,7 +11,12 @@ export const newId = () => "p" + Date.now().toString(36) + Math.random().toStrin
 // 古い形（会社ごとに状況を1つだけ持つ・以前の状況の名前・リンクの欄）のデータも、いまの形にそろえる
 export function normalize(c) {
   c.events ||= [];
-  c.todo ||= [];
+  for (const e of c.events) e.date ||= "";
+  // 以前の「やること」は、日付のない予定にする（段階はあとで企業ページから付ける）
+  if (c.todo?.length) {
+    c.events = [...c.events, ...c.todo.filter((t) => !c.events.some((e) => e.title === t && !e.date)).map((t) => ({ title: t, date: "" }))];
+  }
+  delete c.todo;
   c.history ||= [];
   c.memo ||= "";
   c.mypage ||= { url: "", id: "", password: "" };

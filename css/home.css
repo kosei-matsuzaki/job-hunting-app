@@ -1,14 +1,7 @@
-/* ホーム: 予定の一覧（日ごと）、期限が過ぎた予定、日付のない自分の番。月の表示は calendar.css */
+/* ホーム: 期限が過ぎた予定（畳む）、日付が決まっていないこと、予定の一覧（日ごと）。右に月のカレンダー（calendar.css） */
 
 .home-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .home-head .page-title { flex: 1; min-width: max-content; }
-
-/* 一覧と月の切り替え: 手帳のしおり2枚 */
-.view-switch { display: inline-flex; flex: none; border: 1px solid var(--ink); border-radius: 6px; overflow: hidden; }
-.view-switch a { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; color: var(--ink); font-size: 0.8125rem; font-weight: 700; text-decoration: none; }
-.view-switch a + a { border-left: 1px solid var(--ink); }
-.view-switch a[aria-current] { background: var(--ink); color: var(--paper); }
-.view-switch svg { width: 16px; height: 16px; }
 
 .home-filter { margin: 4px 0 14px; }
 
@@ -29,75 +22,58 @@
 .ag-day small { color: var(--muted); font-size: 0.75rem; font-weight: 500; }
 .ag-day.is-urgent span { color: var(--shu); }
 .ag-list { margin: 0; padding: 0; list-style: none; }
+
+/* 予定の1行: 左の線は段階の色。自分の番は実線、相手の番（結果の連絡）は破線 */
 .ag-row {
   display: grid;
-  grid-template-columns: 3.4em minmax(0, 1fr) auto 34px;
+  grid-template-columns: 3.2em minmax(0, 1fr) auto auto;
   gap: 10px;
   align-items: center;
-  padding: 10px 0 10px 10px;
+  padding: 9px 0 9px 10px;
   border-bottom: 1px solid var(--rule);
-  /* 自分の番は墨の線、相手の番（結果の連絡）は破線 */
-  border-left: 3px solid var(--ink);
+  border-left: 3px solid var(--st, var(--ink));
 }
-.ag-row.is-event { border-left-color: var(--ai); }
-.ag-row.is-result { border-left: 3px dashed var(--faint); }
+.ag-row.is-result { border-left-style: dashed; }
 .ag-row.is-result .ag-title { color: var(--muted); }
-.ag-row.is-result .tick { border-style: dashed; }
 .ag-row.done { opacity: 0.55; }
 .ag-row.done .ag-title { text-decoration: line-through; }
 .ag-when { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; font-family: var(--num); font-variant-numeric: tabular-nums; }
 .ag-date { font-size: 0.9375rem; font-weight: 600; }
 .ag-time { font-size: 1rem; font-weight: 600; }
+.ag-time:empty { display: none; }
 .ag-kind { color: var(--muted); font-family: var(--font); font-size: 0.6875rem; font-weight: 700; }
-.ag-row.is-deadline .ag-kind { color: var(--shu); }
-.ag-row.is-event .ag-kind { color: var(--ai); }
-.ag-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ag-row.is-deadline:not(.done) .ag-kind { color: var(--shu); }
+.ag-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .ag-co { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 0.8125rem; font-weight: 700; text-decoration: none; }
 .ag-co:hover span { text-decoration: underline; }
 .ag-co .avatar { width: 20px; height: 20px; border-width: 1.5px; font-size: 0.5625rem; }
-.ag-title { font-size: 0.9375rem; line-height: 1.45; }
+.ag-route { color: var(--muted); font-size: 0.75rem; }
+.ag-title { font-size: 0.9375rem; line-height: 1.5; }
 .ag-sub { color: var(--muted); font-size: 0.75rem; }
-.ag-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-.ag-chips .tag { margin: 0; }
-.tag.ag-route { border: 1px solid var(--rule); background: none; color: var(--muted); }
-.tag.step { background: var(--sheet-2); color: var(--ink); font-weight: 700; }
-.tag.plan { border: 1px solid var(--rule); background: none; color: var(--faint); }
 .ag-left { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .ag-row.is-urgent .ag-left, .ag-row.is-late .ag-left { color: var(--shu); font-weight: 700; }
-/* 次にやること: 一覧の最初の自分の予定 */
-.ag-row.is-next { background: var(--sheet); }
-.chip-next { padding: 0 6px; border-radius: 3px; background: var(--ink); color: var(--paper); font-size: 0.6875rem; font-weight: 700; line-height: 1.6; }
 
-/* 日付のない自分の番・連絡日が未登録の結果待ち */
-.rt-list { margin: 0; padding: 0; list-style: none; }
-.rt-row { display: flex; align-items: center; gap: 10px; padding: 9px 0 9px 10px; border-bottom: 1px solid var(--rule); border-left: 3px solid var(--ink); color: var(--ink); text-decoration: none; }
-.rt-list.is-wait .rt-row { border-left: 3px dashed var(--faint); }
-.rt-row:hover .rt-name { text-decoration: underline; }
-.rt-row .avatar { width: 26px; height: 26px; font-size: 0.6875rem; }
-.rt-body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
-.rt-name { font-size: 0.875rem; font-weight: 700; }
-.rt-note { flex: none; color: var(--muted); font-size: 0.75rem; }
+/* 日付が決まっていないこと: 左に何が決まっていないか（やること・未登録・結果待ち・募集） */
+.nd-row .ag-kind { color: var(--ink); }
+.nd-row:not(.is-task) .ag-kind { color: var(--muted); }
+.nd-row:not(.is-task):not(.is-result) .ag-title { color: var(--muted); }
+.nd-more > summary { padding: 10px 0 4px 13px; color: var(--muted); font-size: 0.8125rem; font-weight: 700; cursor: pointer; }
 
-/* 畳む欄（志望で選考がない企業・やること） */
-.fold { border-top: 2px solid var(--ink); }
-.fold > summary { display: flex; align-items: center; gap: 8px; padding: 10px 0; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
-.todo-groups { margin: 4px 0 0; padding: 0; list-style: none; }
-.todo-groups > li { margin: 0 0 14px; }
-.todo-co { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; color: var(--ink); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
-.todo-co .avatar { width: 24px; height: 24px; font-size: 0.6875rem; }
-.todo-groups .checklist li { font-size: 0.875rem; }
-.check-list { margin: 0; padding: 0; list-style: none; }
-.check-list > li { padding: 10px 0 0; border-bottom: 1px solid var(--rule); }
-.check-co { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--ink); text-decoration: none; }
-.check-co .avatar { width: 30px; height: 30px; font-size: 0.8125rem; }
-.check-list .co-check { margin: 0 0 10px; }
-
-/* 狭い画面: 1列。日付のない自分の番は予定の前、ほかは後 */
+/* 狭い画面: 1列。カレンダーは畳んでいちばん上に */
 .dash { display: flex; flex-direction: column; }
 .dash-main, .dash-side { display: contents; }
+.cal-card { order: -1; margin: 0 0 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+.cal-card > summary { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.cal-card > summary svg { width: 18px; height: 18px; }
+.cal-card[open] { padding: 0 12px 12px; }
+.cal-card[open] > summary { margin: 0 -12px; }
 
 @media (min-width: 1024px) {
-  /* 広い画面: 予定を左、日付のないもの・畳む欄を右 */
-  .dash { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 0 40px; align-items: start; }
+  /* 広い画面: 予定を左、月のカレンダーと選んだ日を右 */
+  .dash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); gap: 0 36px; align-items: start; }
   .dash-main, .dash-side { display: block; }
+  .dash-side { position: sticky; top: 12px; }
+  .cal-card, .cal-card[open] { margin: 0; padding: 4px 14px 14px; }
+  .cal-card > summary { display: none; }
 }

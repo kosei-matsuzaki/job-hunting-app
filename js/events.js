@@ -1,6 +1,6 @@
 // 画面の操作を受け取る
 
-import { addRecord, addTodo, dropCompany, finishTodo, markAllDone, markDone, markWaiting, saveMypage, setResultDate, statusClick, undoable } from "./actions.js";
+import { addRecord, dropCompany, markAllDone, markDone, markWaiting, saveMypage, setResultDate, statusClick, undoable } from "./actions.js";
 import { DEFAULT_FLOW, PRIORITY_LABEL } from "./config.js";
 import { commit, DOC_KEY, idle, loadCompanies, loadDocList, newId, normalize } from "./data.js";
 import { addDays, isoOf, isoToday, today } from "./dates.js";
@@ -9,7 +9,8 @@ import { bySlug, programOf } from "./model.js";
 import { $view, isDirty, render, renderChrome } from "./render.js";
 import { cfg, state, store, ui } from "./store.js";
 import { copy, takeToastAction, toast } from "./toast.js";
-import { openSheet } from "./views/company.js";
+import { homeHref } from "./views/agenda.js";
+import { openSheet } from "./views/sheet.js";
 import { closeModal, deleteFromModal, openModal, submitModal } from "./views/modals.js";
 import { eventFieldset, programFieldset, readEvent, readForm } from "./views/edit.js";
 import { viewLogin } from "./views/settings.js";
@@ -32,22 +33,24 @@ document.addEventListener("click", async (ev) => {
     return;
   }
   if (t.dataset.copy !== undefined) return copy(t.dataset.copy, t.dataset.copyLabel);
+  // 状況のシートの中で選んだら、シートを閉じてから（モーダルを開くものも）
+  if (t.closest("#status-sheet")) document.getElementById("status-sheet").close();
   if (t.dataset.done) return markDone(t.dataset.done);
+  if (t.dataset.undone) return markDone(t.dataset.undone, false);
   if (t.dataset.doneAll) return markAllDone(t.dataset.doneAll.split(","));
   if (t.dataset.state || t.dataset.step || t.dataset.pass) return statusClick(t);
   if (t.dataset.wait) return markWaiting(...t.dataset.wait.split(":"));
   if (t.dataset.resultIn) {
     const [slug, pid, days] = t.dataset.resultIn.split(":");
     t.disabled = true;
+    closeModal();
     return setResultDate(slug, pid, isoOf(addDays(today(), Number(days))));
   }
   if (t.dataset.sheet) return openSheet(t.dataset.sheet);
   if (t.dataset.modal) return openModal(t.dataset.modal);
-  // 企業として見送る・やめる
+  // 企業の見送りをやめる（見送りにするのは基本情報の編集から）
   if (t.dataset.drop) {
     const [slug, mode] = t.dataset.drop.split(":");
-    const c = bySlug(slug);
-    if (mode === "on" && !confirm(`${c.name} を見送りにします。行かないと決めた企業として、ホーム・予定・志望度のタブから外します。`)) return;
     t.disabled = true;
     return dropCompany(slug, mode === "on");
   }
@@ -180,16 +183,15 @@ document.addEventListener("click", (ev) => {
   store.set("jh.ctab", ui.ctab);
 }, true);
 
-// ホームのやることの開閉を覚える（toggle は泡立たないので捕捉で受ける）
+// ホームの畳む欄の開閉を覚える（済みにして描き直しても閉じないように。toggle は泡立たないので捕捉で受ける）
 document.addEventListener("toggle", (ev) => {
-  if (ev.target.matches?.("details.todos")) ui.todosOpen = ev.target.open;
-  if (ev.target.matches?.("#check-card")) ui.checksOpen = ev.target.open;
+  if (ev.target.matches?.("details.nd-more")) ui.moreOpen = ev.target.open;
+  if (ev.target.matches?.("#cal-card") && !matchMedia("(min-width: 1024px)").matches) ui.calOpen = ev.target.open;
 }, true);
 
 document.addEventListener("change", (ev) => {
   const t = ev.target;
   if (t.dataset.toggle) return markDone(t.dataset.toggle, t.checked);
-  if (t.dataset.todoDone) return finishTodo(t.dataset.todoDone, t.value);
   // 予定のフォーム: 選考ルートを変えたら、段階の選択肢をそのルートのものに
   if (t.name === "program" && t.closest("fieldset.ev")) {
     const fs = t.closest("fieldset.ev");
@@ -245,11 +247,11 @@ async function onSubmit(form) {
     button.disabled = true;
     return setResultDate(slug, pid, form.date.value);
   }
-  if (form.dataset.todo || form.dataset.record) {
+  if (form.dataset.record) {
     const text = form.text.value.trim();
     if (!text) return;
     button.disabled = true;
-    await (form.dataset.todo ? addTodo(form.dataset.todo, text) : addRecord(form.dataset.record, text, form.date?.value || undefined));
+    await addRecord(form.dataset.record, text, form.date?.value || undefined);
     return;
   }
 
@@ -291,7 +293,7 @@ async function onSubmit(form) {
 
   if (form.id === "edit") {
     const data = readForm(form);
-    if (data.events.some((e) => !e.date || !e.title)) return toast("予定には内容と日付の両方を入れてください", true);
+    if (data.events.some((e) => !e.title)) return toast("予定には内容を入れてください（日付は空でもかまいません）", true);
     const slug = form.dataset.slug || data.slug;
     const isNew = !form.dataset.slug;
     if (isNew && bySlug(slug)) return toast(`識別名「${slug}」はもう使われています。別の識別名にしてください`, true);
@@ -322,7 +324,7 @@ async function onSubmit(form) {
     const c = bySlug(form.company.value);
     const e = readEvent(form.querySelector("fieldset.ev"));
     if (!c) return toast("企業を選んでください", true);
-    if (!e.title || !e.date) return toast("内容と日付の両方を入れてください", true);
+    if (!e.title) return toast("内容を入れてください（日付は空でもかまいません）", true);
     if (c.events.some((y) => y.title === e.title && y.date === e.date)) return toast("同じ日に同じ内容の予定がもうあります", true);
     const slug = c.slug;
     button.disabled = true;
@@ -330,8 +332,8 @@ async function onSubmit(form) {
       const x = bySlug(slug);
       if (x && !x.events.some((y) => y.title === e.title && y.date === e.date)) x.events = [...x.events, { ...e }];
     }, `${c.name}: 予定「${e.title}」を追加`, { keepView: true });
-    // 企業ページから来たら企業ページへ、カレンダーから来たらその日へ戻る
-    if (saved) location.hash = form.dataset.from === "company" ? `#/c/${slug}` : `#/calendar/${e.date}`;
+    // 企業ページから来たら企業ページへ、ホームから来たらその日を選んだホームへ戻る
+    if (saved) location.hash = form.dataset.from === "company" ? `#/c/${slug}` : homeHref({ d: e.date });
     button.disabled = false;
     return;
   }

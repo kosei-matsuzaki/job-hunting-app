@@ -50,7 +50,6 @@ export const ENDED = new Set(["skip", "declined", "rejected"]);
 
 export const STATE_RANK = { offer: 0, todo: 1, plan: 2, skip: 3, declined: 4, rejected: 5 };
 
-// 企業一覧のタブ
 // 企業一覧のタブは志望度で分ける（行きたい企業は、選考がなくても落ちても同じ場所に残す）。選考の状況は行のラベルで
 // 企業として見送った企業は志望度のタブから外し、「見送り」のタブにまとめる
 export const COMPANY_TABS = [
@@ -91,6 +90,18 @@ export const EVENT_KINDS = [
   { v: "deadline", label: "締切（ES・Webテスト・エントリーなど）" },
   { v: "event", label: "日程（面接・説明会・インターン当日など）" },
   { v: "result", label: "結果の連絡（この日までに来る予定）" },
+];
+
+// 選考の段階の色分け（予定の札・カレンダー）。段階の名前（分からなければ予定の題名）に、上から順に当てる。
+// 朱は締切と内定の印なので、段階の色には使わない（内定だけ朱）
+export const STAGES = [
+  { k: "offer", label: "内定", re: /内定|内々定/ },
+  { k: "final", label: "最終面接", re: /最終|役員/ },
+  { k: "test", label: "テスト", re: /テスト|適性|SPI|試験|筆記|コーディング|検査/ },
+  { k: "iv", label: "面接", re: /面接|面談|GD|グループディスカッション|インタビュー/ },
+  { k: "doc", label: "ES・書類", re: /ES|書類|履歴書|課題|作品|提出/ },
+  { k: "entry", label: "応募・登録", re: /エントリー|応募|申込|申し込み|登録|予約|アンケート|職種選択|基本情報|抽選/ },
+  { k: "event", label: "説明会・参加", re: /説明会|セミナー|インターン|参加|1day|ハッカソン|イベント|仕事紹介|座談会/i },
 ];
 
 export const WD = "日月火水木金土";

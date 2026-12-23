@@ -4,7 +4,7 @@
 
 import { INDUSTRIES, PRIORITY_LABEL } from "../config.js";
 import { commit, newId } from "../data.js";
-import { addDays, isoOf, isoToday, today } from "../dates.js";
+import { addDays, fmtDate, isoOf, isoToday, today } from "../dates.js";
 import { esc } from "../md.js";
 import { bySlug, programOf, resultEvent } from "../model.js";
 import { render } from "../render.js";
@@ -34,8 +34,8 @@ const shell = (title, sub, body, { submit = "保存する", extra = "" } = {}) =
     ${body.replace("</form>", `<div class="modal-actions"><button type="button" class="btn" data-close-modal>やめる</button><button class="btn primary" type="submit">${submit}</button></div>${extra}</form>`)}
   </div>`;
 
-// 予定のフィールドは入力を必須にする（空のまま閉じないように）
-const requiredEvent = (html) => html.replace('name="title"', 'name="title" required').replace('name="date"', 'name="date" required');
+// 予定の内容は必須（空のまま閉じないように）。日付は空なら「日付のないやること」になる
+const requiredEvent = (html) => html.replace('name="title"', 'name="title" required');
 
 const builders = {
   basic(c) {
@@ -49,6 +49,7 @@ const builders = {
       <label>新卒採用ページURL<input type="url" name="recruitUrl" value="${esc(c.recruitUrl || "")}" autocapitalize="off"></label>
       <label>初任給（修士・月額、円）<input type="number" name="salary" inputmode="numeric" value="${esc(c.salary || "")}"></label>
       <label>平均年収など（有価証券報告書の値と年度）<input name="avgSalary" value="${esc(c.avgSalary || "")}"></label>
+      <label class="check"><input type="checkbox" name="dropped"${c.dropped ? " checked" : ""}>この企業は見送る（受けない。ホームと志望度のタブから外し、企業一覧の「見送り」にまとめる）</label>
     </form>`, { extra: `<button type="button" class="btn danger wide modal-del" data-delete="${esc(c.slug)}">この企業を削除</button>` });
   },
   login(c) {
@@ -86,7 +87,10 @@ const builders = {
     if (!p) return "";
     const r = resultEvent(c, pid);
     return shell("結果の連絡の予定日", `${c.name}　${p.step || p.title || ""}`, `<form class="result-form-m" data-result="${esc(c.slug)}:${esc(pid)}">
-      <p class="hint">案内に「○日までに連絡」とあれば、その日を入れるとカレンダーに出ます。</p>
+      <p class="hint">案内に「○日までに連絡」とあれば、その日を入れるとカレンダーに出ます。分からなければ目安で。</p>
+      <div class="rb-quick">${[[7, "1週間後"], [14, "2週間後"], [30, "1か月後"]]
+        .map(([d, l]) => `<button type="button" class="mini" data-result-in="${esc(c.slug)}:${esc(pid)}:${d}">${l}<small>${esc(fmtDate(isoOf(addDays(today(), d))))}</small></button>`)
+        .join("")}</div>
       <label>予定日<input type="date" name="date" required min="${isoOf(addDays(today(), -30))}" value="${esc(r?.date || "")}"></label>
     </form>`);
   },
@@ -95,11 +99,6 @@ const builders = {
       <label>内容<textarea name="text" rows="3" required placeholder="例: 一次面接の手応え、結果は11/25までに連絡"></textarea></label>
       <label>日付<input type="date" name="date" value="${isoToday()}" required></label>
     </form>`, { submit: "書く" });
-  },
-  todo(c) {
-    return shell("やることを追加", c.name, `<form data-todo="${esc(c.slug)}">
-      <label>内容<input name="text" required placeholder="調べること・転記することなど"></label>
-    </form>`, { submit: "追加する" });
   },
   memo(c) {
     return shell("メモ", c.name, `<form data-m="memo" data-slug="${esc(c.slug)}">
@@ -133,13 +132,21 @@ export async function submitModal(form) {
   const kind = form.dataset.m;
   if (kind === "basic") {
     const d = { name: v("name"), industry: v("industry"), priority: Number(v("priority")) || 0, recruitUrl: v("recruitUrl"), salary: v("salary") ? Number(v("salary")) : 0, avgSalary: v("avgSalary") };
+    // 見送り: 付けた日を残す。やめたら消す（選考ルートの状況はそのまま）
+    const drop = form.querySelector('[name="dropped"]').checked;
+    const day = isoToday();
+    const note = drop && !c.dropped ? "企業として見送った" : !drop && c.dropped ? "企業の見送りをやめた" : "";
     closeModal();
     await commit(() => {
       const x = bySlug(slug);
       if (!x) return;
       Object.assign(x, d);
       for (const k of ["salary", "avgSalary", "priority"]) if (!x[k]) delete x[k];
-    }, `${d.name}: 基本情報を更新`);
+      if (drop && !x.dropped) x.dropped = day;
+      if (!drop) delete x.dropped;
+      if (note && !x.history.some((h) => h.date === day && h.text === note)) x.history = [{ date: day, text: note }, ...x.history];
+      if (note) x.lastAction = day;
+    }, `${d.name}: ${note || "基本情報を更新"}`);
   } else if (kind === "memo") {
     const memo = form.memo.value.trim();
     closeModal();

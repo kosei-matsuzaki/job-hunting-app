@@ -92,8 +92,7 @@ export function eventTitle(e, showProgram = false) {
   return (
     (e.kind === "event" ? '<span class="tag event">日程</span>' : "") +
     (showProgram && e.p && e.c.programs.length > 1 ? `<span class="tag prog">${esc(KIND_SHORT[e.p.kind] || e.p.kind)}</span>` : "") +
-    esc(e.title) +
-    (e.tentative ? '<span class="tag tentative">目安</span>' : "")
+    esc(e.title)
   );
 }
 

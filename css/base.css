@@ -1,6 +1,7 @@
 /* 就活ボード
    就活手帳。紙と墨の2色で静かに組み、朱は「締切」と「内定の印」にだけ使う。
-   次の締切は日めくりの1枚、選考の段階は書類の押印欄、タブは手帳のインデックスに見立てる。
+   選考の段階（応募・書類・テスト・面接・最終・説明会）だけは、手帳の色ペンのように落ち着いた色で塗り分ける。
+   選考の段階は書類の押印欄、タブは手帳のインデックスに見立てる。
 
    base.css: 色と文字の決まり、上部バーとタブ、どの画面でも使うボタン・入力欄・知らせ。
    スマホは1列。760px からは一覧を格子に、1024px からは墨の帯を左に立てる。 */
@@ -32,6 +33,13 @@
   --other: #6b7078;
   --intern: #0f7c74;
   --early: #a0620a;
+  /* 選考の段階の色（予定の札・左の線・カレンダーの印）。墨に近い落ち着いた色で、朱とは離す */
+  --st-entry: #5b6b7d;
+  --st-doc: #2b5c9e;
+  --st-test: #12786b;
+  --st-iv: #6a47a3;
+  --st-final: #95600c;
+  --st-event: #5c7a1c;
   --font: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
   --num: "Barlow Condensed", "Zen Kaku Gothic New", system-ui, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -68,6 +76,12 @@
     --trade: #6dbb80;
     --finance: #c8ad5a;
     --other: #9a9fa6;
+    --st-entry: #9aaabb;
+    --st-doc: #86aee6;
+    --st-test: #4cc0ae;
+    --st-iv: #b398ea;
+    --st-final: #e0aa4e;
+    --st-event: #a9c45a;
     color-scheme: dark;
   }
 }
@@ -99,6 +113,12 @@
   --trade: #6dbb80;
   --finance: #c8ad5a;
   --other: #9a9fa6;
+  --st-entry: #9aaabb;
+  --st-doc: #86aee6;
+  --st-test: #4cc0ae;
+  --st-iv: #b398ea;
+  --st-final: #e0aa4e;
+  --st-event: #a9c45a;
   color-scheme: dark;
 }
 
@@ -465,6 +485,32 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: 3
 .sheet-opt em { color: var(--ink); font-size: 0.75rem; font-style: normal; font-weight: 700; }
 .sheet-opt.current { border: 1.5px solid var(--ink); }
 .sheet-inner .btn.wide { margin-top: 14px; }
+/* 状況のシート: いまの状況と、いまできること（上ほど次にすること）。下に状況の一覧 */
+.sheet-now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; color: var(--muted); font-size: 0.8125rem; }
+.sheet-now .tag { margin: 0; }
+.sheet-acts { display: grid; gap: 6px; margin-top: 8px; }
+.sheet-act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sheet-act b { font-size: 0.9375rem; }
+.sheet-act span { color: var(--muted); font-size: 0.75rem; }
+.sheet-act:hover { border-color: var(--ink); }
+.sheet-act.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.sheet-act.primary span { color: var(--band-ink); }
 
 .sec-hint { margin: -4px 0 4px; font-size: 0.75rem; }
 .error-panel { padding-top: 12px; }

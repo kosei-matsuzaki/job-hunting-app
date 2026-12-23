@@ -2,13 +2,14 @@
 // 同じことは1か所にだけ書く。ルートの状況・段階・結果待ちはそのルートの中身に、
 // 予定と記録（済んだ予定を含む）は「予定と記録」の1か所にまとめる。1列で上から読む
 
-import { ENDED, KIND_CLASS, KIND_SHORT, PRIORITY_LABEL, STATE_GROUPS, STATES } from "../config.js";
+import { ENDED, KIND_CLASS, KIND_SHORT, PRIORITY_LABEL, STATES } from "../config.js";
 import { hasNote } from "../data.js";
-import { addDays, daysUntil, evRemain, evWhen, fmtDate, isoOf, remainText, today } from "../dates.js";
+import { daysUntil, evRemain, evWhen, fmtDate, remainText } from "../dates.js";
 import { esc, renderMarkdown } from "../md.js";
-import { bySlug, byWhen, defaultProgram, flowIndex, hasLogin, isWaiting, programOf, resultEvent, stepEvents, stepOf } from "../model.js";
-import { avatar, ICONS, kindBadge, progRow, sortPrograms, statePill } from "../parts.js";
+import { bySlug, byWhen, defaultProgram, flowIndex, hasLogin, isUndated, isWaiting, programOf, resultEvent, stageOf, stepEvents, stepOf } from "../model.js";
+import { avatar, ICONS, kindBadge, progRow, sortPrograms } from "../parts.js";
 import { state } from "../store.js";
+import { actButton, stageTag } from "./agenda.js";
 
 // 箇所ごとの編集（鉛筆）と追加（＋）のボタン。押すとその箇所だけのモーダルが開く
 const editBtn = (spec, label) => `<button class="ic-edit" data-modal="${spec}" title="${label}" aria-label="${label}">${ICONS.edit}</button>`;
@@ -20,20 +21,19 @@ const routeTag = (c, e) => {
   return p ? `<span class="tag prog">${esc(KIND_SHORT[p.kind] || p.kind)}</span>` : "";
 };
 
-// これからの予定の1行: 日付（締切・期間・結果の言い方で）｜内容｜残り日数と編集
+// これからの予定の1行: 日付（締切・期間・結果の言い方で）｜段階の札と内容｜残り日数｜状況のボタン（済み・編集はその中）
 function evItem(c, e) {
   const w = evWhen(e);
   const r = evRemain(e);
   return `
     <li class="ev-${esc(e.kind || "deadline")}">
-      <label><input type="checkbox" data-toggle="${esc(c.slug)}:${e.i}" aria-label="${esc(e.title)} を済みにする">
       <span class="ck-body">
-        <span class="ck-when">${esc(w.main)}${e.tentative ? '<span class="tag tentative">目安</span>' : ""}</span>
-        <span class="ck-title">${routeTag(c, e)}${esc(e.title)}</span>
+        <span class="ck-when">${esc(w.main)}</span>
+        <span class="ck-title">${routeTag(c, e)}${stageTag(stageOf(c, e))}${esc(e.title)}</span>
         ${w.sub ? `<span class="ck-sub">${esc(w.sub)}</span>` : ""}
-      </span></label>
+      </span>
       <span class="ck-side ${r.cls}">${esc(r.text)}</span>
-      ${editBtn(`ev:${esc(c.slug)}:${e.i}`, `${esc(e.title)} を編集`)}
+      ${actButton(c, e)}
     </li>`;
 }
 
@@ -47,10 +47,7 @@ function resultBox(c, p) {
   if (!r) {
     return `<div class="result-box is-empty">
       <div class="box-head"><span class="cp-wait">結果待ち</span><b>${step}</b>${since}</div>
-      <p class="rb-ask">結果はいつ頃？</p>
-      <div class="rb-quick">${[[7, "1週間後"], [14, "2週間後"], [30, "1か月後"]]
-        .map(([d, l]) => `<button class="mini" data-result-in="${key}:${d}">${l}<small>${esc(fmtDate(isoOf(addDays(today(), d))))}</small></button>`)
-        .join("")}<button class="mini" data-modal="result:${key}">${ICONS.cal}日付を選ぶ</button></div>
+      <button class="btn wide rb-set" data-modal="result:${key}">${ICONS.cal}連絡の予定日を入れる</button>
     </div>`;
   }
   const n = daysUntil(r.date);
@@ -62,31 +59,34 @@ function resultBox(c, p) {
     <div class="box-head"><span class="cp-wait">結果待ち</span><b>${step}</b>${since}<span class="box-acts">${editBtn(`result:${key}`, "予定日を変える")}</span></div>
     <div class="rb-when"><span class="rb-date">${esc(fmtDate(r.date))}</span><span class="rb-by">までに連絡</span><em>${esc(n < 0 ? "予定日を過ぎた" : remainText(n))}</em></div>
     ${pct != null ? `<div class="rb-bar" role="img" aria-label="予定日まで${pct}%"><i data-css="width:${pct}%"></i></div>` : ""}
-    ${n < 0 ? '<p class="hint">予定日を過ぎました。連絡を確認して、下の「通過」か「不合格」を押してください。</p>' : ""}
+    ${n < 0 ? '<p class="hint">予定日を過ぎました。連絡を確認して、上の「状況」から「通過」か「不合格」を選んでください。</p>' : ""}
   </div>`;
 }
 
-// いまの段階の締切（日程）。結果待ちの欄と同じ形: 上の行に印と段階、右端に「済み」と編集。
-// その下に予定の名前、日付を大きく、右に残り日数。複数の回があれば下に並べる
+// いまの段階の締切（日程）と、日付のないやること。結果待ちの欄と同じ形: 上の行に印と段階、右端に状況のボタン。
+// その下に予定の名前、日付を大きく、右に残り日数。複数の回とやることは下に並べ、1行に状況のボタンを1つ
 function stepBox(c, p, i) {
   const step = p.flow[i];
   const key = `${esc(c.slug)}:${esc(p.id)}`;
   const evs = stepEvents(c, p, i);
-  if (!evs.length) {
+  const [e, ...more] = evs.filter((x) => !isUndated(x));
+  const tasks = evs.filter(isUndated);
+  const taskList = tasks.length ? `<ul class="sb-more sb-tasks">${tasks.map((x) => `<li><span class="h-date">やること</span><span class="tl-body">${esc(x.title)}</span>${actButton(c, x)}</li>`).join("")}</ul>` : "";
+  if (!e) {
     return `<div class="step-box is-empty"><div class="box-head"><span class="step-tag">締切</span><b>${esc(step)}</b>
-      <span class="box-acts">${addBtn(`ev:${key.replace(":", ":new~")}~${i}`, "締切を入れる")}</span></div></div>`;
+      <span class="box-acts">${addBtn(`ev:${key.replace(":", ":new~")}~${i}`, "締切を入れる")}</span></div>${taskList}</div>`;
   }
-  const [e, ...more] = evs;
   const rm = evRemain(e);
   const w = evWhen(e);
   const label = e.kind === "event" ? "日程" : "締切";
   return `<div class="step-box ${rm.cls}">
     <div class="box-head"><span class="step-tag">${label}</span><b>${esc(step)}</b>
-      <span class="box-acts"><button class="mini sb-done" data-done="${esc(c.slug)}:${e.i}" aria-label="${esc(e.title)} を済みにする">${ICONS.check}済み</button>${editBtn(`ev:${esc(c.slug)}:${e.i}`, `${esc(e.title)} を編集`)}</span></div>
-    <p class="box-title">${esc(e.title)}${e.tentative ? '<span class="tag tentative">目安</span>' : ""}</p>
+      <span class="box-acts">${actButton(c, e)}</span></div>
+    <p class="box-title">${esc(e.title)}</p>
     <div class="rb-when"><span class="rb-date">${esc(fmtDate(e.date))}</span><span class="rb-by">${esc(w.main.replace(fmtDate(e.date), "").trim())}</span><em>${esc(rm.text)}</em></div>
     ${w.sub ? `<p class="hint">${esc(w.sub)}</p>` : ""}
-    ${more.length ? `<ul class="sb-more">${more.map((x) => `<li><span class="h-date">${esc(fmtDate(x.date))}</span><span class="tl-body">${esc(x.title)}</span><em class="${evRemain(x).cls}">${esc(evRemain(x).text)}</em>${editBtn(`ev:${esc(c.slug)}:${x.i}`, `${esc(x.title)} を編集`)}</li>`).join("")}</ul>` : ""}
+    ${more.length ? `<ul class="sb-more">${more.map((x) => `<li><span class="h-date">${esc(fmtDate(x.date))}</span><span class="tl-body">${esc(x.title)}</span><em class="${evRemain(x).cls}">${esc(evRemain(x).text)}</em>${actButton(c, x)}</li>`).join("")}</ul>` : ""}
+    ${taskList}
   </div>`;
 }
 
@@ -104,9 +104,9 @@ function programPanel(c, p, { inList = false } = {}) {
   let html = `<section class="prog-panel${inList ? " in-list" : ""} ${KIND_CLASS[p.kind] || "main"}">`;
   if (!inList) html += `<div class="prog-head">${kindBadge(p.kind)}<h2 class="prog-title">${esc(p.title || p.kind)}</h2></div>`;
 
-  // 状況（押すと選べる）。応募前なら受付状況もここに。右端にこのルートの編集
+  // 状況のボタン1つ（押すと、通過・受けた・不合格・状況の切り替えを選ぶシート）。応募前なら受付状況もここに。右端にこのルートの編集
   html += `<div class="prog-state">
-      <button class="state-btn ${s}" data-sheet="${key}" aria-haspopup="dialog" aria-label="状況を変える（いまは${esc(STATES[s].label)}）">${esc(STATES[s].label)}<span aria-hidden="true">▾</span></button>
+      <button class="state-btn ${s}" data-sheet="p:${key}" aria-haspopup="dialog" aria-label="状況を変える（いまは${esc(STATES[s].label)}${waiting ? "・結果待ち" : ""}）"><b>${esc(STATES[s].label)}</b>${waiting ? '<span class="sb-wait">結果待ち</span>' : ""}<span class="sb-cta">状況を変える<i aria-hidden="true">▾</i></span></button>
       ${s === "plan" && recruit ? `<span class="prog-recruit">${recruit}</span>` : ""}
       ${editBtn(`prog:${key}`, "この選考ルートを編集")}
     </div>`;
@@ -115,9 +115,10 @@ function programPanel(c, p, { inList = false } = {}) {
     html += `<ol class="route${ENDED.has(s) ? " dim" : ""}" aria-label="選考の段階">`;
     p.flow.forEach((name, i) => {
       const cls = s === "offer" || i < idx ? "past" : i === idx ? `now${waiting && s === "todo" ? " wait" : ""}` : "";
-      // まだ先の段階には、その段階の締切（日程）の日付を小さく
+      // まだ先の段階には、その段階の締切（日程）の日付を小さく。日付のないやることだけなら「やること」
       const dl = s !== "offer" && i >= Math.max(idx, 0) && !ENDED.has(s) ? stepEvents(c, p, i)[0] : null;
-      const dlTag = dl ? `<span class="st-dl ${evRemain(dl).cls}">${esc(fmtDate(dl.date).replace(/\(.\)$/, "").replace(/^\d{4}\//, ""))}${dl.kind === "event" ? "" : "締切"}</span>` : "";
+      const dlTag = !dl ? "" : isUndated(dl) ? '<span class="st-dl">やること</span>'
+        : `<span class="st-dl ${evRemain(dl).cls}">${esc(fmtDate(dl.date).replace(/\(.\)$/, "").replace(/^\d{4}\//, ""))}${dl.kind === "event" ? "" : "締切"}</span>`;
       html += `<li class="${cls}"${i === idx ? ' aria-current="step"' : ""}><button class="station" data-step="${key}:${i}" title="押すと、いまの段階を「${esc(name)}」にする">
         <span class="st"></span><span class="route-name">${esc(name)}</span>${dlTag}</button></li>`;
     });
@@ -130,20 +131,6 @@ function programPanel(c, p, { inList = false } = {}) {
   else if (p.flow.length && (s === "plan" || s === "todo")) {
     const first = p.flow.findIndex((_, i) => stepEvents(c, p, i).length);
     html += stepBox(c, p, s === "plan" || idx < 0 ? Math.max(first, 0) : idx);
-  }
-
-  // いま押すボタン。選考中なら「通過」を大きく、「受けた（結果待ち）」と「不合格」を下に
-  if (s === "plan") {
-    html += `<button class="btn primary wide" data-pass="${key}">応募した${p.flow[0] ? `（${esc(p.flow[0])}から選考開始）` : ""}</button>`;
-  } else if (s === "todo" && p.flow.length) {
-    const nextStep = idx >= 0 ? p.flow[idx + 1] : p.flow[0];
-    const label = idx < 0 ? `選考を始める（${p.flow[0]}から）` : nextStep ? `${p.flow[idx]}を通過（次は${nextStep}）` : `${p.flow[idx]}を通過（内定）`;
-    const reject = idx >= 0 ? `<button class="btn quiet" data-state="${key}:rejected">不合格</button>` : "";
-    // 結果待ちなら「通過」と「不合格」を横に並べる。まだ受けていなければ「受けた・結果待ち」も
-    html += waiting || idx < 0
-      ? `<div class="pass-row inline"><button class="btn primary" data-pass="${key}">${esc(label)}</button>${reject}</div>`
-      : `<div class="pass-row"><button class="btn primary" data-pass="${key}">${esc(label)}</button>
-        <div class="pass-sub"><button class="btn" data-wait="${key}">${ICONS.clock}受けた・結果待ち</button>${reject}</div></div>`;
   }
 
   // 調べた募集の情報は畳んでおく（募集ページ・エントリーのリンクは上のボタンの列に）
@@ -163,39 +150,6 @@ function programPanel(c, p, { inList = false } = {}) {
       : null;
   if (aside) html += `<p class="prog-aside"><a class="act" href="${aside[0]}">${ICONS.doc}${aside[1]}を開く</a></p>`;
   return html + `</section>`;
-}
-
-function statusSheet(key) {
-  const [slug, pid] = key.split(":");
-  const c = bySlug(slug);
-  const p = programOf(c, pid);
-  if (!p) return "";
-  return `
-    <form method="dialog" class="sheet-inner">
-      <p class="sheet-title">${esc(c.name)}<small>${esc(p.title || p.kind)}</small></p>
-      ${STATE_GROUPS.map((g) => `
-        <p class="sheet-group">${g.label}</p>
-        <div class="sheet-options">
-          ${g.states.map((st) => `<button type="button" class="sheet-opt${st === p.state ? " current" : ""}" data-state="${esc(slug)}:${esc(pid)}:${st}">
-            ${statePill(st)}<span>${esc(STATES[st].hint)}</span>${st === p.state ? '<em>いま</em>' : ""}</button>`).join("")}
-        </div>`).join("")}
-      <button class="btn wide" value="cancel" data-close-sheet>閉じる</button>
-    </form>`;
-}
-
-export function openSheet(key) {
-  let dlg = document.getElementById("status-sheet");
-  if (!dlg) {
-    dlg = document.createElement("dialog");
-    dlg.id = "status-sheet";
-    dlg.className = "sheet-dialog";
-    dlg.addEventListener("click", (ev) => {
-      if (ev.target === dlg || ev.target.closest("[data-close-sheet]")) dlg.close();
-    });
-    document.body.append(dlg);
-  }
-  dlg.innerHTML = statusSheet(key);
-  dlg.showModal();
 }
 
 // 上: 調べたリンクの列（採用ページ・開いているルートの募集ページとエントリー）と、
@@ -231,15 +185,20 @@ function timeline(c, p) {
   // 結果待ちの欄に出した連絡予定は重ねない
   const shown = c.programs.filter((q) => isWaiting(c, q)).map((q) => resultEvent(c, q.id)).filter(Boolean);
   const isShown = (e) => shown.some((r) => r.program === e.program && r.date === e.date && r.title === e.title);
-  // 段階に付いた締切・日程はルートの中（押印欄と締切の欄）に出すので、ここには出さない
-  const open = all.filter((e) => !e.done && !isShown(e) && stepOf(c, e) < 0).sort(byWhen);
+  // 段階に付いた締切・日程はルートの中（押印欄と締切の欄）に出すので、ここには出さない。
+  // 日付のないやることは、ルートの中の締切の欄に出たもの以外をここに
+  const inBox = new Set(c.programs.filter((q) => q.state === "plan" || q.state === "todo").flatMap((q) => {
+    const idx = flowIndex(q);
+    const at = q.state === "plan" || idx < 0 ? Math.max(q.flow.findIndex((_, i) => stepEvents(c, q, i).length), 0) : idx;
+    return isWaiting(c, q) ? [] : stepEvents(c, q, at).map((e) => e.i);
+  }));
+  const open = all.filter((e) => !e.done && !isShown(e) && (stepOf(c, e) < 0 || (isUndated(e) && !inBox.has(e.i)))).sort(byWhen);
   const past = [
     ...all.filter((e) => e.done).map((e) => ({ date: e.date, ev: e })),
     ...c.history.map((h) => ({ date: h.date, text: h.text })),
   ].sort((a, b) => b.date.localeCompare(a.date) || (a.ev ? 1 : 0) - (b.ev ? 1 : 0));
   const pastItem = (x) => x.ev
-    ? `<li class="tl-ev"><span class="h-date">${esc(fmtDate(x.date))}</span><span class="tl-body"><span class="tl-done">済</span>${routeTag(c, x.ev)}${esc(x.ev.title)}</span>
-        <label class="tl-undo" title="未完了に戻す"><input type="checkbox" checked data-toggle="${slugE}:${x.ev.i}" aria-label="${esc(x.ev.title)} を未完了に戻す"></label>${editBtn(`ev:${slugE}:${x.ev.i}`, `${esc(x.ev.title)} を編集`)}</li>`
+    ? `<li class="tl-ev"><span class="h-date">${esc(fmtDate(x.date))}</span><span class="tl-body"><span class="tl-done">済</span>${routeTag(c, x.ev)}${esc(x.ev.title)}</span>${actButton(c, x.ev)}</li>`
     : `<li><span class="h-date">${esc(fmtDate(x.date))}</span><span class="tl-body">${esc(x.text)}</span></li>`;
   const head = past.slice(0, 20);
   const rest = past.slice(20);
@@ -274,7 +233,7 @@ export function viewCompany(slug, pid) {
       </div>
       ${editBtn(`basic:${slugE}`, "基本情報を編集")}
     </header>
-    ${c.dropped ? `<section class="dropped-banner"><p><b>見送りにした企業</b><span>${esc(fmtDate(c.dropped))}に行かないと決めました。ホームと予定には出ません。</span></p><button class="btn" data-drop="${slugE}:off">見送りをやめる</button></section>` : ""}
+    ${c.dropped ? `<section class="dropped-banner"><p><b>見送りにした企業</b><span>${esc(fmtDate(c.dropped))}に見送りにしました。ホームと志望度のタブには出ません。</span></p><button class="btn" data-drop="${slugE}:off">見送りをやめる</button></section>` : ""}
     ${linkBar(c, p)}`;
 
   // 選考ルートが複数あれば1行ずつ並べ、選んだルートの中身をその下に開く
@@ -300,16 +259,5 @@ export function viewCompany(slug, pid) {
   html += `<section class="card"><h2 class="sec">メモ${editBtn(`memo:${slugE}`, "メモを編集")}</h2>${
     c.memo?.trim() ? `<div class="md">${renderMarkdown(c.memo)}</div>` : `<p class="hint">調べたことや出典はここに。</p>`}</section>`;
 
-  // やること: 済んだらチェックで消える
-  html += `<section class="card"><h2 class="sec">やること${c.todo.length ? `<span class="count">${c.todo.length}</span>` : ""}${addBtn(`todo:${slugE}`, "やること")}</h2>
-    ${c.todo.length ? `<ul class="checklist todo-list">${c.todo
-      .map((t) => `<li><label><input type="checkbox" data-todo-done="${slugE}" value="${esc(t)}"><span class="ck-body"><span class="ck-title">${esc(t)}</span></span></label></li>`)
-      .join("")}</ul>` : `<p class="hint">調べること・転記することなど。済んだらチェックで消えます。</p>`}
-  </section>`;
-  // 企業として見送る（行かないと決めた）。選考ルートの状況は残すので、やめれば元に戻る
-  if (!c.dropped) {
-    html += `<section class="drop-row"><button class="btn quiet wide" data-drop="${slugE}:on">この企業を見送る（行かないと決めた）</button>
-      <p class="hint">ホーム・予定・志望度のタブから外れ、企業一覧の「見送り」のタブに移ります。選考ルートの状況やメモはそのまま残ります。</p></section>`;
-  }
   return html;
 }
