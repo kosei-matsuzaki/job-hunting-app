@@ -19,6 +19,12 @@ export const $view = () => document.getElementById("view");
 // 画面のフォームに、まだ保存していない書きかけがあるか（入力すると data-dirty が付く）
 export const isDirty = () => !!document.querySelector("#view form[data-dirty]");
 
+// CSP（style-src に 'unsafe-inline' がない）で HTML の style 属性は効かないので、
+// 位置や幅は data-css に書き、描いたあとに CSSOM で当てる（スクリプトからの指定は CSP で止まらない）
+export function applyCss(root) {
+  root.querySelectorAll("[data-css]").forEach((el) => (el.style.cssText = el.dataset.css));
+}
+
 export function route() {
   const [path, query = ""] = location.hash.replace(/^#\/?/, "").split("?");
   return { parts: (path || "home").split("/").map(decodeURIComponent), query: new URLSearchParams(query) };
@@ -79,6 +85,7 @@ export async function render() {
       : `<p class="error">${esc(state.error)}</p>`) + html;
   }
   view.innerHTML = html;
+  applyCss(view);
   afterRender(name, sub, arg);
 }
 

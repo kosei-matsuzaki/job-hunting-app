@@ -144,7 +144,7 @@ const RULER_MAX = 600;
 function ruler(n) {
   const marks = n.versions.map((v) => {
     const x = Math.min(100, (v.chars / RULER_MAX) * 100);
-    return `<i class="${v.mine ? "mine" : ""}" style="left:${x.toFixed(1)}%" title="${esc(v.head)} ${v.chars}字"></i>`;
+    return `<i class="${v.mine ? "mine" : ""}" data-css="left:${x.toFixed(1)}%" title="${esc(v.head)} ${v.chars}字"></i>`;
   });
   return `<span class="ruler" aria-label="版の字数: ${esc(n.versions.map((v) => `${v.chars}字`).join("、"))}"><span class="ruler-track" aria-hidden="true">${marks.join("")}</span><span class="ruler-scale" aria-hidden="true"><span>0</span><span>200</span><span>400</span><span>600字</span></span></span>`;
 }
@@ -253,7 +253,7 @@ function edges(kids) {
     const y = i * (KID_H + KID_GAP) + KID_H / 2;
     return `<path class="is-${x.state}" d="M0 ${y0} C ${EDGE_W / 2} ${y0}, ${EDGE_W / 2} ${y}, ${EDGE_W} ${y}"/>`;
   });
-  return `<svg class="cg-edges" width="${EDGE_W}" height="${h}" style="width:${EDGE_W}px;height:${h}px" viewBox="0 0 ${EDGE_W} ${h}" aria-hidden="true"><circle cx="2" cy="${y0}" r="3"/>${paths.join("")}</svg>`;
+  return `<svg class="cg-edges" width="${EDGE_W}" height="${h}" viewBox="0 0 ${EDGE_W} ${h}" aria-hidden="true"><circle cx="2" cy="${y0}" r="3"/>${paths.join("")}</svg>`;
 }
 
 function kidItem(x) {
@@ -262,7 +262,7 @@ function kidItem(x) {
   return `<li><a class="cg-kid is-${x.state}${x.mine ? " is-mine" : ""}" href="${qLink(x)}" title="${esc(x.title)}">
     <span class="cg-kid-top">${c ? avatar(c, "sm") : ""}<b>${esc(c ? c.name : docName(x.path))}</b><span class="cg-state">${STATE_LABEL[x.state]}${x.date ? ` ${esc(fmtDate(x.date))}` : ""}</span><span class="chars">${x.chars}${x.max ? `<small>／${x.max}</small>` : "字"}</span></span>
     <span class="cg-kid-q">${esc(x.title)}</span>
-    ${x.max ? `<span class="cg-kid-bar" style="--fill:${fill.toFixed(0)}%" aria-hidden="true"></span>` : ""}</a></li>`;
+    ${x.max ? `<span class="cg-kid-bar" data-css="--fill:${fill.toFixed(0)}%" aria-hidden="true"></span>` : ""}</a></li>`;
 }
 
 function graphNode(n, total, more) {

@@ -344,7 +344,8 @@
 .cg-node.is-open { border-left-style: double; }
 .cg-node-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .cg-node-name { font-size: 0.9375rem; font-weight: 900; line-height: 1.4; }
-.cg-edges { display: none; flex: none; overflow: visible; }
+/* 大きさは width・height の属性で決める（svg の共通の 22px を外す） */
+.cg-edges { display: none; flex: none; width: auto; height: auto; overflow: visible; }
 .cg-edges circle { fill: var(--ink); }
 .cg-edges path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .cg-edges path.is-draft, .cg-edges path.is-old { stroke: var(--faint); stroke-dasharray: 4 3; }
