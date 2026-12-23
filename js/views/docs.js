@@ -1,6 +1,7 @@
 // 画面: 素材
 
-import { EPISODES_PATH, EXTRA_DOCS, STATE_RANK, TOPICS } from "../config.js";
+import { CANON_PATH, EPISODES_PATH, EXTRA_DOCS, STATE_RANK, TOPICS } from "../config.js";
+import { canonNodes, parseFrom } from "../canon.js";
 import { fmtDate, isoToday } from "../dates.js";
 import { countChars, finalFile, finalPath, finalPaths, finals, isFinal, parseFinal } from "../finals.js";
 import { esc, inline, parseMarkdown, plain, renderMarkdown } from "../md.js";
@@ -15,6 +16,7 @@ export function docName(path) {
   const company = path.startsWith("notes/") ? bySlug(base) : null;
   if (company) return company.name;
   if (base === "README") return "使い方";
+  if (path === CANON_PATH) return "正典";
   if (isFinal(path)) return `確定版・${base}`;
   return base.replace(/^\d+_/, "").replace(/^_/, "");
 }
@@ -73,6 +75,8 @@ function pieces(path, doc) {
         date: (meta.状態 || "").match(/\d{4}-\d{2}-\d{2}/)?.[0] || "",
         state: isNote ? pieceState(meta.状態) : "base",
         eps: (meta.話 || "").split(/[・、,\s]+/).filter(Boolean),
+        // 正典のどのノードから作ったか（「元: K1・K2」）
+        from: parseFrom(meta.元),
         // 本人が書いた文章が正典（2026/11/12 から）
         mine: meta.書いた人 === "本人",
         html: x.blocks.map((b) => b.html).join(""),
@@ -147,12 +151,13 @@ function themeCard(t) {
 }
 
 export function viewDocs() {
-  let html = `<header class="page-head"><h1 class="page-title">素材</h1><p class="page-sub">ESに使う自分の文章。テーマごとに自分で書いた<b>確定版</b>を持ち、各社のESはそこから字数を合わせて作る。</p></header>`;
+  let html = `<header class="page-head"><h1 class="page-title">素材</h1><p class="page-sub">ESに使う自分の文章。元になる<b>正典</b>を1つ持ち、各社のESはそこから字数と聞かれ方に合わせて作る。</p></header>`;
   if (!state.docs) return html + `<p class="hint">読み込み中…</p>`;
   const themes = finals();
   const done = themes.filter((t) => t.versions.length).length;
 
-  html += `<h2 class="sec">確定版<span class="count">${done}/${themes.length}</span><button class="act" data-newtheme>${ICONS.plus}テーマを足す</button></h2>
+  html += canonSection();
+  html += `<h2 class="sec">確定版<small class="sec-sub">本人の決定稿</small><span class="count">${done}/${themes.length}</span><button class="act" data-newtheme>${ICONS.plus}テーマを足す</button></h2>
     <p class="sec-hint hint">テーマを開くと、確定版がいちばん上に、書くときの参考（エピソードの事実・過去のES）がその下に出ます。</p>
     <ul class="themes">${themes.map(themeCard).join("") || `<li class="hint">${loadingNote() || "まだありません。"}</li>`}</ul>`;
 
@@ -195,7 +200,7 @@ export function viewDocs() {
   }
 
   // そのほか: 事実の元帳・面接・ルール、以前の下書き（AI）
-  const profile = (state.docs.find((g) => g.dir === "profile")?.paths || []).filter((p) => !isFinal(p));
+  const profile = (state.docs.find((g) => g.dir === "profile")?.paths || []).filter((p) => !isFinal(p) && p !== CANON_PATH);
   const drafts = profile.filter((p) => p.includes("/回答/"));
   const rest = profile.filter((p) => !drafts.includes(p)).sort((a, b) => (a === EPISODES_PATH ? -1 : b === EPISODES_PATH ? 1 : a.split("/").length - b.split("/").length));
   const row = (p) => {
@@ -217,7 +222,7 @@ function pieceItem(x) {
     <div class="piece-top"><span class="piece-src">${src}${x.mine ? '<span class="mine">本人</span>' : '<span class="tag ai" title="AIが書いた文。内容（事実）の確認に使う">AI</span>'}${STATE_MARK[x.state]}${sub ? `<small>${sub}</small>` : ""}</span>
       <span class="chars">${x.chars}字${x.limit ? `<small>／${esc(x.limit)}</small>` : ""}</span><button class="mini" data-copy="${esc(x.text)}">コピー</button></div>
     <details><summary><b class="piece-title">${esc(x.title)}</b><span class="piece-pre">${esc(preview)}</span></summary><div class="md">${x.html}</div></details>
-    ${x.eps.length ? `<p class="piece-eps">${x.eps.map((e) => `<span>${esc(e)}</span>`).join("")}</p>` : ""}
+    ${x.eps.length || x.from.length ? `<p class="piece-eps">${x.from.map((k) => `<a class="from" href="#/docs/canon/${esc(k)}" title="正典のノード">元 ${esc(k)}</a>`).join("")}${x.eps.map((e) => `<span>${esc(e)}</span>`).join("")}</p>` : ""}
   </li>`;
 }
 
@@ -443,3 +448,117 @@ export function bindDocCounter() {
   document.addEventListener("selectionchange", update);
   update();
 }
+
+// ---------- 正典と派生 ----------
+// 正典（profile/正典.md）のノードから、各社のES（ノートの情報の行の「元: K1」）への派生をグラフで出す
+
+const canonLink = (id = "") => `#/docs/canon${id ? `/${encodeURIComponent(id)}` : ""}`;
+const notePieces = () => notePaths().flatMap(loaded);
+const SENT_FIRST = { sent: 0, final: 0, draft: 1, old: 2 };
+const derivedOf = (id) =>
+  notePieces()
+    .filter((x) => x.from.includes(id))
+    .sort((a, b) => SENT_FIRST[a.state] - SENT_FIRST[b.state] || b.date.localeCompare(a.date) || coRank(a.path) - coRank(b.path));
+
+// 素材の先頭: 正典のノードの一覧
+function canonSection() {
+  const nodes = canonNodes();
+  const all = notePieces();
+  const linked = all.filter((x) => x.from.length).length;
+  return `<h2 class="sec">正典<span class="count">${nodes.length}</span><a class="act" href="${canonLink()}">派生のグラフ</a></h2>
+    <p class="sec-hint hint">ESの文章の元になる、ただ1つの共通資料。各社のESはノードから作り、ノートの情報の行に「元: K1」と書く。${all.length ? `各社のES ${all.length} 件のうち <b>${linked}</b> 件がつながっている。` : ""}</p>
+    <ul class="canon-list">${nodes.map((n) => {
+      const kids = all.filter((x) => x.from.includes(n.id));
+      const sent = kids.filter((x) => x.state === "sent").length;
+      return `<li><a class="canon-chip${n.open ? " is-open" : ""}" href="${canonLink(n.id)}"><b class="canon-id">${esc(n.id)}</b><span class="canon-name">${esc(n.name)}</span><span class="canon-n">${kids.length ? `派生 ${kids.length}${sent ? `・提出 ${sent}` : ""}` : "派生なし"}${n.open ? "・未完成" : ""}</span></a></li>`;
+    }).join("") || `<li class="hint">${loadingNote() || `<a href="${docLink(CANON_PATH)}">正典</a>がまだありません。`}</li>`}</ul>`;
+}
+
+// 派生の線: 左のノードの真ん中から、右の各社のESの真ん中へ。ESの札は高さが決まっているので、計らずに描ける
+const KID_H = 48;
+const KID_GAP = 6;
+const EDGE_W = 40;
+function edges(kids) {
+  const h = kids.length * KID_H + (kids.length - 1) * KID_GAP;
+  const y0 = h / 2;
+  const paths = kids.map((x, i) => {
+    const y = i * (KID_H + KID_GAP) + KID_H / 2;
+    return `<path class="is-${x.state}" d="M0 ${y0} C ${EDGE_W / 2} ${y0}, ${EDGE_W / 2} ${y}, ${EDGE_W} ${y}"/>`;
+  });
+  return `<svg class="cg-edges" width="${EDGE_W}" height="${h}" viewBox="0 0 ${EDGE_W} ${h}" aria-hidden="true">${paths.join("")}</svg>`;
+}
+
+function kidItem(x) {
+  const c = noteCompany(x.path);
+  const label = { sent: "提出", final: "確定", draft: "下書き", old: "以前の版" }[x.state] || "";
+  return `<li><a class="cg-kid is-${x.state}" href="${docLink(x.path)}" title="${esc(x.title)}">
+    <span class="cg-kid-top">${c ? avatar(c, "sm") : ""}<b>${esc(c ? c.name : docName(x.path))}</b><span class="cg-state">${label}${x.date ? ` ${esc(fmtDate(x.date))}` : ""}</span><span class="chars">${x.chars}字</span></span>
+    <span class="cg-kid-q">${esc(x.title)}</span></a></li>`;
+}
+
+function nodeCard(n) {
+  const main = n.versions.find((v) => v.head === "本文") || n.versions[0];
+  return `<a class="cg-node${n.open ? " is-open" : ""}" href="${canonLink(n.id)}">
+    <span class="cg-node-top"><b class="canon-id">${esc(n.id)}</b>${n.open ? '<span class="tag draft">未完成</span>' : ""}</span>
+    <span class="cg-node-name">${esc(n.name)}</span>
+    <span class="cg-node-kinds">${esc(n.kinds.join("・"))}${n.eps.length ? `<span>${esc(n.eps.join("・"))}</span>` : ""}</span>
+    <span class="theme-vers">${n.versions.map((v) => `<b title="${esc(v.head)}">${v.chars}<small>字</small></b>`).join("")}</span>
+    ${main ? `<span class="cg-node-pre">${esc(main.text.replace(/\s+/g, " ").slice(0, 46))}…</span>` : ""}
+  </a>`;
+}
+
+function viewCanonGraph() {
+  const nodes = canonNodes();
+  const all = notePieces();
+  const orphans = all.filter((x) => !x.from.length).sort((a, b) => coRank(a.path) - coRank(b.path));
+  let html = `<a class="back" href="#/docs">素材</a>
+    <header class="page-head"><h1 class="page-title">正典と派生</h1><p class="page-sub">左が正典のノード、右がそこから作った各社のES。各社のESは、ノートの情報の行の「元: K1」でつながる。</p>
+      <p class="cg-legend"><span class="cg-key is-sent">提出したES</span><span class="cg-key is-draft">下書き</span><a class="act" href="${docLink(CANON_PATH)}">${ICONS.edit}正典を開く</a></p></header>`;
+  if (!nodes.length) return html + `<p class="hint">${loadingNote() || "正典がまだありません。"}</p>`;
+  html += `<div class="canon-graph">${nodes.map((n) => {
+    const kids = derivedOf(n.id);
+    return `<section class="cg-row${kids.length ? "" : " is-alone"}" id="cg-${esc(n.id)}">${nodeCard(n)}${kids.length
+      ? `${edges(kids)}<ul class="cg-kids">${kids.map(kidItem).join("")}</ul>`
+      : '<p class="cg-none hint">まだ派生したESはない</p>'}</section>`;
+  }).join("")}</div>`;
+  if (orphans.length) {
+    html += `<details class="note-missing cg-orphans"><summary>まだ正典につないでいないES<span class="count">${orphans.length}</span></summary>
+      <p class="hint">ノートの設問の情報の行に「元: K1」を書くと、上のノードの右に並ぶ。</p><ul class="cg-kids">${orphans.map(kidItem).join("")}</ul></details>`;
+  }
+  return html;
+}
+
+// ノードのページ: 版（本文と字数違い）と、そこから作った各社のES
+function viewCanonNode(id) {
+  const doc = state.docCache.get(CANON_PATH);
+  const n = canonNodes().find((x) => x.id === id);
+  if (!n) return `<a class="back" href="${canonLink()}">正典</a><p class="hint">${doc || !state.docs ? "見つかりません。" : "読み込み中…"}</p>`;
+  const secs = rawSections(doc.text);
+  const secOf = (v) => secs.findIndex((s) => s.from === v.line);
+  const eps = episodes();
+  const kids = derivedOf(id);
+  const editLink = (k) => `#/doc/${encodeURIComponent(CANON_PATH)}/edit?sec=${k}`;
+  let html = `<a class="back" href="${canonLink()}">正典と派生</a>
+    <header class="page-head"><p class="canon-head-id"><b class="canon-id">${esc(n.id)}</b>${n.open ? '<span class="tag draft">未完成（【】が残っている）</span>' : ""}</p><h1 class="page-title">${esc(n.name)}</h1>
+      ${n.desc ? `<div class="page-sub md">${renderMarkdown(n.desc, { dir: "profile" })}</div>` : ""}
+      <p class="theme-meta">${n.kinds.map((k) => {
+        const tp = TOPICS.find((x) => x.name === k);
+        return tp ? `<a class="chip" href="#/docs/${tp.key}">${esc(k)}</a>` : `<span class="chip">${esc(k)}</span>`;
+      }).join("")}${n.eps.map((e) => `<span class="ep-id" title="${esc(eps.find((x) => x.id === e)?.title || "")}">${esc(e)}</span>`).join("")}</p></header>
+    <div class="theme-layout"><div class="theme-main"><h2 class="sec">版<span class="count">${n.versions.length}</span></h2>
+    ${n.versions.map((v) => `<article class="version canon-version">
+      <div class="version-top"><h3>${esc(v.head)}</h3><span class="chars">${v.chars}字</span>
+        <button class="mini primary" data-copy="${esc(v.text)}">コピー</button>${secOf(v) >= 0 ? `<a class="mini" href="${editLink(secOf(v))}">直す</a>` : ""}</div>
+      <div class="version-body">${renderMarkdown(v.body, { dir: "profile" })}</div>
+      ${v.memo ? `<div class="version-memo md">${renderMarkdown(v.memo, { dir: "profile" })}</div>` : ""}
+    </article>`).join("")}</div>
+    <aside class="theme-refs"><h2 class="sec">派生した各社のES<span class="count">${kids.length}</span></h2>
+      <ul class="pieces">${kids.map(pieceItem).join("") || `<li class="hint">${loadingNote() || "まだありません。"}</li>`}</ul>`;
+  for (const eid of n.eps) {
+    const e = eps.find((x) => x.id === eid);
+    if (e) html += `<details class="ref"><summary><span class="ep-id">${esc(eid)}</span>${esc(e.title)} の事実${e.blanks ? `<small>要記入 ${e.blanks}</small>` : ""}</summary><div class="md">${renderMarkdown(e.lines.join("\n"), { dir: "profile" })}</div></details>`;
+  }
+  return html + `</aside></div>`;
+}
+
+export const viewCanon = (id) => (id ? viewCanonNode(decodeURIComponent(id)) : viewCanonGraph());

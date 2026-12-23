@@ -351,3 +351,61 @@
   .theme-refs { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
   .theme-layout .version, .theme-layout .final-form, .theme-layout .ref { max-width: none; }
 }
+
+/* ---------- 正典と派生 ---------- */
+.canon-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.canon-chip { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--ink); border-radius: 4px; background: var(--sheet); color: var(--ink); text-decoration: none; }
+.canon-chip:hover { background: var(--sheet-2); }
+.canon-chip.is-open { border-style: dashed; }
+.canon-id { font-family: var(--num); font-size: 1.0625rem; font-weight: 700; letter-spacing: 0.02em; }
+.canon-name { overflow: hidden; font-size: 0.8125rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.canon-n { grid-column: 2; color: var(--muted); font-size: 0.6875rem; }
+.piece-eps .from { padding: 0 6px; border: 1px solid var(--ink); border-radius: 3px; color: var(--ink); font-family: var(--num); font-size: 0.8125rem; font-weight: 600; text-decoration: none; }
+
+.cg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 0; font-size: 0.75rem; color: var(--muted); }
+.cg-legend .act { margin-left: auto; }
+.cg-key::before { content: ""; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--ink); }
+.cg-key.is-draft::before { border-top: 2px dashed var(--faint); }
+
+.canon-graph { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.cg-row { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.cg-node { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1.5px solid var(--ink); border-left-width: 5px; border-radius: 4px; background: var(--sheet); color: var(--ink); text-decoration: none; }
+.cg-node:hover { background: var(--sheet-2); }
+.cg-node.is-open { border-style: dashed; border-left-style: solid; }
+.cg-node-top { display: flex; align-items: center; gap: 8px; }
+.cg-node-top .tag { margin: 0; }
+.cg-node-name { font-size: 1rem; font-weight: 900; line-height: 1.35; }
+.cg-node-kinds { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 0.6875rem; }
+.cg-node-kinds span { font-family: var(--num); font-size: 0.75rem; }
+.cg-node-pre { overflow: hidden; color: var(--muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+.cg-node .theme-vers { margin-top: 2px; }
+.cg-edges { display: none; flex: none; overflow: visible; }
+.cg-edges path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.cg-edges path.is-draft, .cg-edges path.is-old { stroke: var(--faint); stroke-dasharray: 4 3; }
+.cg-kids { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--rule); list-style: none; }
+.cg-kid { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 48px; padding: 4px 10px; border: 1px solid var(--ink); border-radius: 4px; background: var(--sheet); color: var(--ink); text-decoration: none; }
+.cg-kid:hover { background: var(--sheet-2); }
+.cg-kid.is-draft, .cg-kid.is-old { border-style: dashed; border-color: var(--faint); background: transparent; }
+.cg-kid.is-old { opacity: 0.7; }
+.cg-kid-top { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.75rem; }
+.cg-kid-top .avatar { flex: none; }
+.cg-kid-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-state { flex: none; color: var(--muted); font-size: 0.6875rem; }
+.cg-kid-top .chars { margin-left: auto; flex: none; }
+.cg-kid-q { overflow: hidden; color: var(--muted); font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; }
+.cg-none { margin: 0; padding-left: 14px; font-size: 0.75rem; }
+.cg-orphans { margin-top: 18px; }
+.cg-orphans .cg-kids { margin-top: 8px; }
+.canon-head-id { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; }
+.canon-head-id .canon-id { font-size: 1.25rem; }
+.canon-version .version-memo p { margin: 0; }
+
+@media (min-width: 760px) {
+  .canon-list { grid-template-columns: repeat(3, 1fr); }
+  /* 広い画面: 左にノード、真ん中に線、右に各社のES */
+  .cg-row { flex-direction: row; align-items: center; gap: 0; }
+  .cg-node { flex: none; width: 260px; }
+  .cg-edges { display: block; }
+  .cg-kids { flex: 1; min-width: 0; padding: 0; border-left: 0; }
+  .cg-none { padding-left: 16px; }
+}

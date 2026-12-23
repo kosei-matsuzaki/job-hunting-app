@@ -8,7 +8,7 @@ import { cfg, state, store, ui } from "./store.js";
 import { viewCalendar } from "./views/calendar.js";
 import { companyPool, companyRows, currentTab, searching, viewCompanies } from "./views/companies.js";
 import { viewCompany } from "./views/company.js";
-import { bindDocCounter, bindFinalCounter, viewDoc, viewDocEdit, viewDocs, viewFinal, viewTopic } from "./views/docs.js";
+import { bindDocCounter, bindFinalCounter, viewCanon, viewDoc, viewDocEdit, viewDocs, viewFinal, viewTopic } from "./views/docs.js";
 import { viewAddEvent, viewEdit } from "./views/edit.js";
 import { viewHome } from "./views/home.js";
 import { loadSearchDocs, searchResults, viewSearch } from "./views/search.js";
@@ -60,7 +60,7 @@ export async function render() {
     else if (name === "c" && arg) html = viewCompany(arg, sub);
     else if (name === "new") html = viewEdit(null);
     else if (name === "add") html = viewAddEvent(arg, query.get("c"), query.get("p"));
-    else if (name === "docs") html = !arg ? viewDocs() : arg === "final" ? viewFinal(sub, query) : viewTopic(arg, query);
+    else if (name === "docs") html = !arg ? viewDocs() : arg === "final" ? viewFinal(sub, query) : arg === "canon" ? viewCanon(sub) : viewTopic(arg, query);
     else if (name === "search") html = viewSearch();
     else if (name === "settings") html = viewSettings();
     else if (name === "doc") {
