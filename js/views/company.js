@@ -295,7 +295,7 @@ export function viewCompany(slug, pid) {
   const note = hasNote(c.slug);
   html += `<section class="card"><h2 class="sec">ES・企業研究</h2>${note
     ? `<a class="btn wide" href="#/doc/${encodeURIComponent(`notes/${c.slug}.md`)}">${ICONS.doc}ノートを開く</a>`
-    : state.docs ? `<button class="btn ghost wide" data-newnote="${slugE}">${ICONS.plus}ノートを作る</button>` : `<p class="hint">読み込み中…</p>`}</section>`;
+    : `<p class="hint">${state.docs ? "ノートはまだありません。" : "読み込み中…"}</p>`}</section>`;
 
   html += `<section class="card"><h2 class="sec">メモ${editBtn(`memo:${slugE}`, "メモを編集")}</h2>${
     c.memo?.trim() ? `<div class="md">${renderMarkdown(c.memo)}</div>` : `<p class="hint">調べたことや出典はここに。</p>`}</section>`;

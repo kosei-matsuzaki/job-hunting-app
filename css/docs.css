@@ -1,6 +1,6 @@
-/* 素材: 正典のノード・派生のグラフ・ノードのページ、企業ごとのノート（ESの設問のカード）、本文（Markdown）、編集欄 */
+/* 素材: 正典のノード・派生のグラフ・ノードのページ、企業ごとのノート（ESの設問のカード）、本文（Markdown） */
 
-/* 正典のノードのページ（版・書く欄・事実） */
+/* 正典のノードのページ（版・事実） */
 .theme-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; }
 .theme-meta .ep-id { padding: 3px 8px; }
 .theme-file { margin-left: auto; }
@@ -9,22 +9,11 @@
 .version-top h3 { flex: 1; margin: 0; font-size: 1rem; }
 .version-body p { margin: 0 0 10px; line-height: 1.85; }
 .version-memo { margin: 0 0 8px; color: var(--muted); font-size: 0.75rem; }
-.final-form { margin: 12px 0 0; padding: 4px 14px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--sheet); scroll-margin-top: 64px; }
-.final-form h3 { margin: 10px 0 0; font-size: 1rem; }
-.final-text { min-height: 16em; font-size: 0.9375rem; line-height: 1.85; }
-.final-count { margin: -6px 0 0; color: var(--muted); font-size: 0.8125rem; text-align: right; }
-.final-count b { color: var(--ink); font-family: var(--num); font-size: 1.25rem; font-weight: 600; }
-.final-count em { color: var(--ink); font-style: normal; font-weight: 700; }
-.final-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.final-actions .danger { margin-left: auto; }
 .ref { margin: 8px 0 0; border-bottom: 1px solid var(--rule); }
 .ref > summary { display: flex; align-items: center; gap: 8px; padding: 10px 0; font-weight: 700; cursor: pointer; }
 .ref > summary small { color: var(--muted); font-size: 0.75rem; font-weight: 500; }
 .ref > .md { padding: 0 0 8px 12px; border-left: 2px solid var(--rule); font-size: 0.9375rem; }
-.tag.ai { background: none; border: 1px solid var(--ai); color: var(--ai); }
-.sec-fix { min-height: 32px; padding: 0 10px; border-style: dashed; color: var(--muted); font-size: 0.75rem; }
 .sec-head.plain:has(h4, h5, h6) { border-bottom: 0; padding-bottom: 0; margin: 22px 0 6px; }
-.doc-text.is-section { min-height: 45vh; }
 
 /* 企業ごとのノート */
 .notes { margin: 0; padding: 0; list-style: none; }
@@ -87,7 +76,6 @@
 .piece-src small { color: var(--muted); font-size: 0.75rem; }
 .piece-src .base-src { color: var(--ink); font-weight: 700; }
 /* 本人が書いた文章（正典）は墨の線で目立たせる */
-.piece.is-mine { border-left: 3px solid var(--ink); padding-left: 10px; }
 .piece-eps { display: flex; gap: 4px; margin: 6px 0 0; }
 .piece-eps span, .ep-id {
   padding: 0 6px;
@@ -118,7 +106,6 @@
   text-decoration: none;
 }
 .chip[aria-current] { border-color: var(--ink); background: var(--ink); color: var(--paper); font-weight: 600; }
-
 
 /* 企業ノートの上に出す企業 */
 .doc-co {
@@ -197,17 +184,9 @@
 .sec-head h3, .sec-head h4 { flex: 1; margin: 0; padding: 0; border: 0; }
 .sec-head h4 { font-size: 1.0625rem; }
 .chars { color: var(--muted); font-family: var(--num); font-size: 0.9375rem; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-/* 編集欄は罫線ノート */
-.doc-text {
-  width: 100%;
-  min-height: 65vh;
-  padding: 0 12px;
-  background: linear-gradient(transparent calc(1.9rem - 1px), var(--rule) 0) 0 0 / 100% 1.9rem local, var(--sheet);
-  font-family: var(--font);
-  font-size: 0.9375rem;
-  line-height: 1.9rem;
-}
+.chars b { color: var(--ink); font-weight: 600; }
+.chars em { margin-left: 6px; color: var(--ink); font-family: var(--font); font-size: 0.75rem; font-style: normal; font-weight: 700; }
+.chars.is-over b { text-decoration: underline 2px; text-underline-offset: 3px; }
 
 .toc {
   display: flex;
@@ -237,7 +216,7 @@
 
 @media (min-width: 760px) {
   .doc-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 24px; }
-  .version, .final-form, .ref { max-width: 860px; }
+  .version, .ref { max-width: 860px; }
 
   .toc { flex-wrap: wrap; overflow: visible; margin: 6px 0 4px; padding: 4px 0 8px; }
 }
@@ -269,27 +248,11 @@
 @media (min-width: 1180px) {
   .theme-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); gap: 32px; align-items: start; }
   .theme-refs { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
-  .theme-layout .version, .theme-layout .final-form, .theme-layout .ref { max-width: none; }
+  .theme-layout .version, .theme-layout .ref { max-width: none; }
 }
 
 /* ---------- 字数の目盛り（原稿用紙のマス） ----------
    1マスが上限の 1/20。墨で埋まったぶんが書いた字数。7〜9割のマスには下に小さな印（本人がふだん出す長さ） */
-.gauge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: 100%; }
-.gauge-cells { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; width: min(320px, 62vw); }
-.gauge-cells i { position: relative; aspect-ratio: 1; border: 1px solid var(--rule); background: var(--sheet); }
-.gauge-cells i.on { border-color: var(--ink); background: var(--ink); }
-.gauge-cells i.aim::after { content: ""; position: absolute; right: 0; bottom: -4px; left: 0; height: 2px; background: var(--faint); }
-.gauge.is-over .gauge-cells i { border-color: var(--ink); background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--sheet) 2px 4px); }
-.gauge-n { display: inline-flex; align-items: baseline; gap: 4px; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
-.gauge-n b { color: var(--ink); font-family: var(--num); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
-.gauge-n small { font-family: var(--num); font-size: 0.875rem; }
-.gauge-n em { color: var(--ink); font-style: normal; font-weight: 700; }
-.gauge.is-small { flex-wrap: nowrap; gap: 6px; }
-.gauge.is-small .gauge-cells { width: 84px; gap: 1px; }
-.gauge.is-small .gauge-cells i { aspect-ratio: auto; height: 8px; }
-.gauge.is-small .gauge-cells i.aim::after { display: none; }
-.gauge.is-small .gauge-n b { font-size: 0.9375rem; }
-.gauge.is-small .gauge-n small { font-size: 0.75rem; }
 
 /* ---------- 正典のノード: 手帳の索引カード ---------- */
 .kind-chips { margin: 4px 0 12px; padding-bottom: 2px; }
@@ -323,11 +286,6 @@
 .kcard-unknown { margin-left: auto; font-family: var(--num); font-size: 0.875rem; }
 
 /* 版の物差し: 0〜600字に、版ごとの長さの目盛り。本人の版は長い目盛り */
-.ruler { display: block; }
-.ruler-track { position: relative; display: block; height: 14px; border-bottom: 1px solid var(--ink); background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100% / 6)) 0 100% / 100% 5px no-repeat; }
-.ruler-track i { position: absolute; bottom: 0; width: 2px; height: 8px; margin-left: -1px; background: var(--ink); }
-.ruler-track i.mine { height: 14px; }
-.ruler-scale { display: flex; justify-content: space-between; color: var(--faint); font-family: var(--num); font-size: 0.6875rem; line-height: 1.4; }
 
 /* ---------- 派生のグラフ ---------- */
 .cg-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; color: var(--muted); font-size: 0.8125rem; }
@@ -344,16 +302,16 @@
 .cg-node.is-open { border-left-style: double; }
 .cg-node-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .cg-node-name { font-size: 0.9375rem; font-weight: 900; line-height: 1.4; }
+.cg-node-lens { color: var(--muted); font-family: var(--num); font-size: 0.8125rem; }
 /* 大きさは width・height の属性で決める（svg の共通の 22px を外す） */
 .cg-edges { display: none; flex: none; width: auto; height: auto; overflow: visible; }
 .cg-edges circle { fill: var(--ink); }
 .cg-edges path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .cg-edges path.is-draft, .cg-edges path.is-old { stroke: var(--faint); stroke-dasharray: 4 3; }
 .cg-kids { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--rule); list-style: none; }
-/* 各社のES: ノードに貼った付箋。提出は墨の枠、下書きは破線。下の細い線が字数の埋まり具合 */
+/* 各社のES: ノードに貼った付箋。提出は墨の枠、下書きは破線 */
 .cg-kid { position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 52px; padding: 4px 10px 6px; border: 1px solid var(--ink); border-radius: 2px 6px 6px 2px; background: var(--sheet); color: var(--ink); text-decoration: none; overflow: hidden; }
 .cg-kid:hover { background: var(--sheet-2); }
-.cg-kid.is-mine { border-left-width: 4px; }
 .cg-kid.is-draft, .cg-kid.is-old { border-style: dashed; border-color: var(--faint); background: transparent; }
 .cg-kid.is-old { opacity: 0.7; }
 .cg-kid-top { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.75rem; }
@@ -362,8 +320,6 @@
 .cg-state { flex: none; color: var(--muted); font-size: 0.6875rem; }
 .cg-kid-top .chars { margin-left: auto; flex: none; font-size: 0.875rem; }
 .cg-kid-q { overflow: hidden; color: var(--muted); font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; }
-.cg-kid-bar { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--ink) var(--fill), var(--rule) var(--fill)); }
-.cg-kid.is-draft .cg-kid-bar, .cg-kid.is-old .cg-kid-bar { background: linear-gradient(90deg, var(--faint) var(--fill), transparent var(--fill)); }
 .cg-none { margin: 0; padding-left: 14px; font-size: 0.75rem; }
 .cg-node-more { color: var(--muted); font-size: 0.6875rem; }
 .cg-node-n { margin-left: auto; font-family: var(--num); font-size: 1rem; font-weight: 600; }
@@ -375,13 +331,9 @@
 .canon-head-id .canon-id { font-size: 1.5rem; }
 .canon-step { display: flex; gap: 6px; margin-left: auto; }
 .canon-step .mini { font-family: var(--num); }
-.canon-version.is-mine { border-left-width: 6px; border-left-style: double; }
-.canon-version .version-top .mine { margin: 0; }
-.version-gauge { margin: -2px 0 10px; }
 .canon-version .version-memo p { margin: 0; }
 .ref.fact > summary { font-size: 0.9375rem; }
 .ref.fact .md table { font-size: 0.8125rem; }
-.final-count .gauge { justify-content: flex-end; }
 
 /* ---------- 企業のノート ---------- */
 .note-count { margin-left: 10px; color: var(--ink); font-family: var(--num); font-size: 0.9375rem; font-weight: 600; }
@@ -396,26 +348,32 @@
 .es-group { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 4px; }
 .es-group h4 { flex: 1; margin: 0; font-size: 1rem; }
 
-/* ESの設問のカード: 提出したものは墨の枠、下書きは破線。本人の文は左の二重線 */
-.es-card { margin: 14px 0 0; padding: 12px 14px 10px; border: 1px solid var(--ink); border-radius: 2px 8px 8px 2px; background: var(--sheet); scroll-margin-top: 72px; }
-.es-card.is-mine { border-left: 6px double var(--ink); }
-.es-card.is-draft, .es-card.is-final { border-style: dashed; border-left-style: dashed; }
+/* ESの設問のカード: 閉じているときは設問の一覧。開くと文章が出る。提出したものは墨の枠、下書きは破線 */
+.es-all { margin-left: auto; }
+.es-card { margin: 8px 0 0; border: 1px solid var(--ink); border-radius: 2px 8px 8px 2px; background: var(--sheet); scroll-margin-top: 72px; }
+.es-card.is-draft, .es-card.is-final { border-style: dashed; }
 .es-card.is-old { border: 1px dashed var(--faint); background: transparent; opacity: 0.8; }
 .es-card.is-target, .sec-head.is-target { outline: 2px solid var(--ink); outline-offset: 4px; }
+.es-card > summary { display: grid; gap: 6px; padding: 10px 40px 10px 14px; position: relative; cursor: pointer; list-style: none; }
+.es-card > summary::-webkit-details-marker { display: none; }
+.es-card > summary::after { content: ""; position: absolute; top: 16px; right: 16px; width: 8px; height: 8px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform 0.15s; }
+.es-card[open] > summary::after { transform: translate(0, 3px) rotate(225deg); }
+.es-card > summary:hover { background: var(--sheet-2); }
+.es-card[open] > summary { border-bottom: 1px dashed var(--rule); }
+.es-q { font-size: 0.9375rem; font-weight: 700; line-height: 1.6; }
 .es-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.75rem; }
 .es-top .tag { margin: 0; }
 .es-kind { padding: 0 7px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); }
 .es-route { color: var(--muted); }
-.es-who { margin-left: auto; }
-.es-who .mine { margin: 0; }
-.md .es-q, .es-q { margin: 8px 0 8px; padding: 0; border: 0; font-size: 1rem; font-weight: 700; line-height: 1.6; }
-.es-gauge { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.es-size { margin-left: auto; }
+.es-size .chars { font-size: 0.875rem; }
+.es-open { padding: 4px 14px 10px; }
 .md .es-fields, .es-fields { display: grid; gap: 0; margin: 0 0 8px; padding: 0; list-style: none; border-top: 1px dashed var(--rule); }
 .es-field { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px dashed var(--rule); }
 .es-field-label { margin: 0; color: var(--muted); font-size: 0.8125rem; font-weight: 700; line-height: 1.6; }
 .es-field-text { line-height: 1.85; }
 .es-field-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.es-body { padding-top: 10px; border-top: 1px dashed var(--rule); }
+.es-body { padding-top: 6px; }
 .es-body p { line-height: 1.85; }
 .es-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
 .es-from { display: flex; flex: 1; flex-wrap: wrap; gap: 6px; min-width: 0; font-size: 0.75rem; }
@@ -423,8 +381,7 @@
 .from b { font-family: var(--num); font-size: 0.875rem; }
 .from:hover { background: var(--sheet-2); }
 .es-memo { margin-top: 8px; color: var(--muted); font-size: 0.8125rem; }
-.es-memo summary { cursor: pointer; padding: 2px 0; }
-.es-memo .md blockquote { margin: 6px 0; font-size: 0.8125rem; }
+.es-memo blockquote { margin: 6px 0; font-size: 0.8125rem; }
 
 @media (min-width: 760px) {
   .kcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

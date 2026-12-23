@@ -8,7 +8,7 @@ import { cfg, state, store, ui } from "./store.js";
 import { viewCalendar } from "./views/calendar.js";
 import { companyPool, companyRows, currentTab, searching, viewCompanies } from "./views/companies.js";
 import { viewCompany } from "./views/company.js";
-import { bindDocCounter, bindVersionCounter, viewCanon, viewDoc, viewDocEdit, viewDocs } from "./views/docs.js";
+import { viewCanon, viewDoc, viewDocs } from "./views/docs.js";
 import { viewAddEvent, viewEdit } from "./views/edit.js";
 import { viewHome } from "./views/home.js";
 import { loadSearchDocs, searchResults, viewSearch } from "./views/search.js";
@@ -74,7 +74,7 @@ export async function render() {
       view.innerHTML = `<p class="hint loading">読み込み中…</p>`;
       const doc = await getDoc(arg);
       if (route().parts[1] !== arg) return; // 読み込み中に別の画面へ移動した
-      html = sub === "edit" ? viewDocEdit(arg, doc, query) : viewDoc(arg, doc);
+      html = viewDoc(arg, doc);
     } else html = viewHome();
   } catch (e) {
     html = `<p class="error">${esc(e.status ? explain(e) : `表示できませんでした（${e.message}）`)}</p>`;
@@ -93,19 +93,16 @@ function afterRender(name, sub, arg) {
   // 素材の一覧は全部の素材の中身から作るので、まだ読んでいないものを読んでから描き直す
   if (name === "docs") document.querySelector(".kind-chips [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   if (name === "docs") loadAllDocs().then((loaded) => loaded && route().parts[0] === "docs" && render());
-  if (name === "doc" && sub === "edit") bindDocCounter();
-  if (name === "doc" && sub !== "edit" && arg?.startsWith("notes/") && !state.docCache.has(CANON_PATH)) {
-    getDoc(CANON_PATH).then(() => route().parts[1] === arg && route().parts[2] !== "edit" && render()).catch(() => {});
+  if (name === "doc" && arg?.startsWith("notes/") && !state.docCache.has(CANON_PATH)) {
+    getDoc(CANON_PATH).then(() => route().parts[1] === arg && render()).catch(() => {});
   }
-  if (name === "docs" && arg === "canon") bindVersionCounter();
-  // 節だけを直したあとは、その見出しに戻る
-  // 「?at=k」（正典のノードから各社のESへ）も、その見出しへ移る
+  // 「?at=k」（正典のノードから各社のESへ）は、その設問を開いて移る
   const at = route().query.get("at");
-  if (name === "doc" && sub !== "edit" && (ui.jump != null || at)) {
-    const el = document.querySelector(`[data-sec="${ui.jump ?? at}"]`);
+  if (name === "doc" && at) {
+    const el = document.querySelector(`[data-sec="${at}"]`);
+    if (el?.tagName === "DETAILS") el.open = true;
     el?.scrollIntoView({ block: "start" });
     el?.classList.add("is-target");
-    ui.jump = null;
   }
   if (name === "search") {
     const box = document.getElementById("q");

@@ -166,19 +166,6 @@
   .co-list, .doc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 32px; }
 }
 
-/* 本人が書いた文章（正典）: 墨の角印を塗りつぶしたもの */
-.mine {
-  display: inline-block;
-  padding: 0 5px;
-  border-radius: 2px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1.6;
-  white-space: nowrap;
-}
-
 /* 選考ルートの行（企業一覧・企業ページ）。1行に印は1つだけ。
    種類は色の文字だけ、選考中・内定のルートは名前を墨の太字に、応募前は名前を薄く。区切り線は引かない */
 .cp-list { margin: -8px 0 0; padding: 0 0 12px 52px; list-style: none; }
@@ -246,7 +233,7 @@
 .checklist li.done .ck-title { color: var(--muted); text-decoration: line-through; }
 
 /* 自分の番と相手の番。自分の番は墨のベタ、相手の番（結果待ち・結果の連絡）は破線で描き分ける */
-.turn-tag { display: inline-block; flex: none; margin-right: 8px; padding: 1px 6px; border: 1px solid var(--ink); border-radius: 3px; font-size: 0.6875rem; font-weight: 700; line-height: 1.5; }
+.turn-tag { display: inline-block; flex: none; margin-right: 8px; padding: 1px 6px; border: 1px solid var(--ink); border-radius: 3px; font-size: 0.6875rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .turn-tag.mine { background: var(--ink); color: var(--paper); }
 .turn-tag.wait { border-style: dashed; background: none; color: var(--ink); }
 .sec .turn-tag, .card-title .turn-tag { align-self: center; margin-right: 0; }

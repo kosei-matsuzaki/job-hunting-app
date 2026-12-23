@@ -1,10 +1,9 @@
 // 画面の操作を受け取る
 
 import { addRecord, addTodo, dropCompany, finishTodo, markDone, markWaiting, saveMypage, setResultDate, statusClick, undoable } from "./actions.js";
-import { CANON_PATH, DEFAULT_FLOW, PRIORITY_LABEL } from "./config.js";
-import { addDocPath, commit, DOC_KEY, idle, loadCompanies, loadDocList, newId, normalize, saveDoc } from "./data.js";
+import { DEFAULT_FLOW, PRIORITY_LABEL } from "./config.js";
+import { commit, DOC_KEY, idle, loadCompanies, loadDocList, newId, normalize } from "./data.js";
 import { addDays, isoOf, isoToday, today } from "./dates.js";
-import { explain, writeFile } from "./github.js";
 import { esc } from "./md.js";
 import { bySlug, programOf } from "./model.js";
 import { $view, isDirty, render, renderChrome } from "./render.js";
@@ -12,8 +11,6 @@ import { cfg, state, store, ui } from "./store.js";
 import { copy, takeToastAction, toast } from "./toast.js";
 import { openSheet } from "./views/company.js";
 import { closeModal, deleteFromModal, openModal, submitModal } from "./views/modals.js";
-import { docName, replaceSection } from "./views/docs.js";
-import { canonNodes, removeCanonVersion, setCanonVersion } from "./canon.js";
 import { eventFieldset, programFieldset, readEvent, readForm } from "./views/edit.js";
 import { viewLogin } from "./views/settings.js";
 
@@ -124,37 +121,12 @@ document.addEventListener("click", async (ev) => {
     }
     return;
   }
-  if (t.dataset.newnote) {
-    const c = bySlug(t.dataset.newnote);
-    const path = `notes/${c.slug}.md`;
-    // 形は profile/README.md の「ESの記録の仕方」
-    const text = `# ${c.name}\n\n## 企業研究\n\n- \n\n## ES\n\n### 設問をここに書く\n\n> 種類: ガクチカ｜字数: 400字以内｜状態: 下書き｜ルート: 本選考｜話: E1\n\n## 面接\n\n## 参考\n`;
-    t.disabled = true;
-    try {
-      const sha = await writeFile(path, text, null, `${c.name} のノートを作成`);
-      state.docCache.set(path, { text, sha });
-      addDocPath("notes", path);
-      location.hash = `#/doc/${encodeURIComponent(path)}/edit`;
-    } catch (e) {
-      toast(explain(e), true);
-      t.disabled = false;
-    }
-    return;
-  }
-  // 正典の版を消す
-  if (t.hasAttribute("data-delversion")) {
-    const form = t.closest("form");
-    const head = form.dataset.old;
-    if (!confirm(`「${head}」を消します。`)) return;
-    t.disabled = true;
-    try {
-      await saveDoc(CANON_PATH, (text) => removeCanonVersion(text, form.dataset.id, head), `正典: ${form.dataset.id}「${head}」を削除`);
-      toast("消しました");
-      location.hash = `#/docs/canon/${encodeURIComponent(form.dataset.id)}`;
-    } catch (e) {
-      toast(e.status ? explain(e) : e.message, true);
-      t.disabled = false;
-    }
+  // ESのカードをすべて開く・閉じる
+  if (t.hasAttribute("data-esall")) {
+    const cards = [...document.querySelectorAll("details.es-card")];
+    const open = !cards.every((d) => d.open);
+    cards.forEach((d) => (d.open = open));
+    t.textContent = open ? "すべて閉じる" : "すべて開く";
     return;
   }
   if (t.id === "reload") {
@@ -360,62 +332,6 @@ async function onSubmit(form) {
     if (saved) location.hash = form.dataset.from === "company" ? `#/c/${slug}` : `#/calendar/${e.date}`;
     button.disabled = false;
     return;
-  }
-
-  if (form.id === "canonform") {
-    const { id, old } = form.dataset;
-    const v = { head: form.head.value.trim().replace(/^#+\s*/, ""), body: form.body.value.trim(), memo: form.memo.value.trim() };
-    if (!v.head || !v.body) return toast("見出しと本文を書いてください", true);
-    const node = canonNodes().find((n) => n.id === id);
-    if (v.head !== old && node && [...node.versions, ...node.facts].some((x) => x.head === v.head)) return toast(`「${v.head}」はもうあります。別の見出しにしてください`, true);
-    button.disabled = true;
-    try {
-      await saveDoc(CANON_PATH, (text) => setCanonVersion(text, id, old, v), `正典: ${id}「${v.head}」を${old ? "更新" : "追加"}`);
-      toast("保存しました");
-      location.hash = `#/docs/canon/${encodeURIComponent(id)}`;
-    } catch (e) {
-      toast(e.status ? explain(e) : e.message, true);
-      button.disabled = false;
-    }
-    return;
-  }
-
-  // 素材の見出し1つだけを直す
-  if (form.id === "docedit" && form.dataset.sec) {
-    const path = form.dataset.path;
-    const k = Number(form.dataset.sec);
-    const body = form.querySelector("textarea").value;
-    button.disabled = true;
-    try {
-      await saveDoc(path, (text) => replaceSection(text, k, form.dataset.head, body), `${docName(path)} を更新`);
-      toast("保存しました");
-      ui.jump = k;
-      location.hash = `#/doc/${encodeURIComponent(path)}`;
-    } catch (e) {
-      toast(e.status ? explain(e) : e.message, true);
-      button.disabled = false;
-    }
-    return;
-  }
-
-  if (form.id === "docedit") {
-    const path = form.dataset.path;
-    const text = form.querySelector("textarea").value;
-    const doc = state.docCache.get(path);
-    button.disabled = true;
-    try {
-      const sha = await writeFile(path, text, doc?.sha, `${docName(path)} を更新`);
-      state.docCache.set(path, { text, sha });
-      store.set(DOC_KEY + path, JSON.stringify({ text, sha }));
-      toast("保存しました");
-      location.hash = `#/doc/${encodeURIComponent(path)}`;
-    } catch (e) {
-      if (e.status === 409 || e.status === 422) {
-        state.docCache.delete(path);
-        toast("別の端末で更新されていました。編集内容をコピーしてから、読み込み直してください。", true);
-      } else toast(explain(e), true);
-      button.disabled = false;
-    }
   }
 }
 
