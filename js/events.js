@@ -1,7 +1,7 @@
 // 画面の操作を受け取る
 
 import { addRecord, addTodo, dropCompany, finishTodo, markDone, markWaiting, saveMypage, setResultDate, statusClick, undoable } from "./actions.js";
-import { DEFAULT_FLOW, FINALS_DIR, PRIORITY_LABEL } from "./config.js";
+import { CANON_PATH, DEFAULT_FLOW, PRIORITY_LABEL } from "./config.js";
 import { addDocPath, commit, DOC_KEY, idle, loadCompanies, loadDocList, newId, normalize, saveDoc } from "./data.js";
 import { addDays, isoOf, isoToday, today } from "./dates.js";
 import { explain, writeFile } from "./github.js";
@@ -13,7 +13,7 @@ import { copy, takeToastAction, toast } from "./toast.js";
 import { openSheet } from "./views/company.js";
 import { closeModal, deleteFromModal, openModal, submitModal } from "./views/modals.js";
 import { docName, replaceSection } from "./views/docs.js";
-import { finalPath, finalPaths, newFinalText, parseFinal, removeVersion, setVersion } from "./finals.js";
+import { canonNodes, removeCanonVersion, setCanonVersion } from "./canon.js";
 import { eventFieldset, programFieldset, readEvent, readForm } from "./views/edit.js";
 import { viewLogin } from "./views/settings.js";
 
@@ -141,37 +141,18 @@ document.addEventListener("click", async (ev) => {
     }
     return;
   }
-  // 確定版のテーマを足す
-  if (t.hasAttribute("data-newtheme")) {
-    const name = (prompt("テーマの名前（例: インターン、チェスAI、なぜゲーム業界か）") || "").trim().replace(/[\\/:*?"<>|#]/g, "");
-    if (!name) return;
-    const path = finalPath(name);
-    if (finalPaths().includes(path)) return void (location.hash = `#/docs/final/${encodeURIComponent(name)}`);
-    const text = newFinalText(name);
-    t.disabled = true;
-    try {
-      const sha = await writeFile(path, text, null, `確定版: テーマ「${name}」を追加`);
-      state.docCache.set(path, { text, sha });
-      addDocPath("profile", path);
-      location.hash = `#/docs/final/${encodeURIComponent(name)}`;
-      toast("テーマを足しました。「話・種類・説明を直す」で、使う設問の種類を決めてください");
-    } catch (e) {
-      toast(explain(e), true);
-      t.disabled = false;
-    }
-    return;
-  }
+  // 正典の版を消す
   if (t.hasAttribute("data-delversion")) {
     const form = t.closest("form");
     const head = form.dataset.old;
     if (!confirm(`「${head}」を消します。`)) return;
     t.disabled = true;
     try {
-      await saveDoc(form.dataset.path, (text) => removeVersion(text, head), `確定版: ${form.dataset.file}「${head}」を削除`);
+      await saveDoc(CANON_PATH, (text) => removeCanonVersion(text, form.dataset.id, head), `正典: ${form.dataset.id}「${head}」を削除`);
       toast("消しました");
-      location.hash = `#/docs/final/${encodeURIComponent(form.dataset.file)}`;
+      location.hash = `#/docs/canon/${encodeURIComponent(form.dataset.id)}`;
     } catch (e) {
-      toast(explain(e), true);
+      toast(e.status ? explain(e) : e.message, true);
       t.disabled = false;
     }
     return;
@@ -381,19 +362,19 @@ async function onSubmit(form) {
     return;
   }
 
-  if (form.id === "finalform") {
-    const { path, file, old } = form.dataset;
+  if (form.id === "canonform") {
+    const { id, old } = form.dataset;
     const v = { head: form.head.value.trim().replace(/^#+\s*/, ""), body: form.body.value.trim(), memo: form.memo.value.trim() };
     if (!v.head || !v.body) return toast("見出しと本文を書いてください", true);
-    const cur = state.docCache.get(path);
-    if (v.head !== old && cur && parseFinal(path, cur).versions.some((x) => x.head === v.head)) return toast(`「${v.head}」はもうあります。別の見出しにしてください`, true);
+    const node = canonNodes().find((n) => n.id === id);
+    if (v.head !== old && node && [...node.versions, ...node.facts].some((x) => x.head === v.head)) return toast(`「${v.head}」はもうあります。別の見出しにしてください`, true);
     button.disabled = true;
     try {
-      await saveDoc(path, (text) => setVersion(text, old, v), `確定版: ${file}「${v.head}」を${old ? "更新" : "追加"}`);
+      await saveDoc(CANON_PATH, (text) => setCanonVersion(text, id, old, v), `正典: ${id}「${v.head}」を${old ? "更新" : "追加"}`);
       toast("保存しました");
-      location.hash = `#/docs/final/${encodeURIComponent(file)}`;
+      location.hash = `#/docs/canon/${encodeURIComponent(id)}`;
     } catch (e) {
-      toast(explain(e), true);
+      toast(e.status ? explain(e) : e.message, true);
       button.disabled = false;
     }
     return;
@@ -427,7 +408,7 @@ async function onSubmit(form) {
       state.docCache.set(path, { text, sha });
       store.set(DOC_KEY + path, JSON.stringify({ text, sha }));
       toast("保存しました");
-      location.hash = path.startsWith(`${FINALS_DIR}/`) ? `#/docs/final/${encodeURIComponent(path.split("/").pop().replace(/\.md$/, ""))}` : `#/doc/${encodeURIComponent(path)}`;
+      location.hash = `#/doc/${encodeURIComponent(path)}`;
     } catch (e) {
       if (e.status === 409 || e.status === 422) {
         state.docCache.delete(path);

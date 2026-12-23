@@ -3,6 +3,8 @@
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+// ESの字数: 空白・改行を除いて数える
+export const countChars = (s) => s.replace(/\s/g, "").length;
 
 function resolvePath(dir, href) {
   const parts = dir ? dir.split("/") : [];
@@ -64,7 +66,7 @@ function splitRow(line) {
     .map((c) => c.trim().replace(/\\\|/g, "|"));
 }
 
-// ESの文章の情報の行: 「> 種類: ガクチカ｜字数: 200字以内｜状態: 提出 2026-10-30｜ルート: 早期選考｜話: E1｜書いた人: 本人」
+// ESの文章の情報の行: 「> 種類: ガクチカ｜字数: 200字以内｜状態: 提出 2026-10-30｜ルート: 早期選考｜書いた人: 本人｜元: K1」（「話: E1」は以前の番号）
 const META_KEYS = ["種類", "字数", "状態", "ルート", "話", "書いた人", "元"];
 // 「元: K1・K2」は正典のノードへのリンクにする
 const metaFrom = (v) => esc(v).replace(/K\d+/g, (k) => `<a href="#/docs/canon/${k}">${k}</a>`);

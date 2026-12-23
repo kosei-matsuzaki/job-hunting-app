@@ -1,6 +1,6 @@
 // 描画とルーティング
 
-import { COMPANY_TABS } from "./config.js";
+import { CANON_PATH, COMPANY_TABS } from "./config.js";
 import { getDoc, loadAllDocs } from "./data.js";
 import { explain } from "./github.js";
 import { esc } from "./md.js";
@@ -8,7 +8,7 @@ import { cfg, state, store, ui } from "./store.js";
 import { viewCalendar } from "./views/calendar.js";
 import { companyPool, companyRows, currentTab, searching, viewCompanies } from "./views/companies.js";
 import { viewCompany } from "./views/company.js";
-import { bindDocCounter, bindFinalCounter, viewCanon, viewDoc, viewDocEdit, viewDocs, viewFinal, viewTopic } from "./views/docs.js";
+import { bindDocCounter, bindVersionCounter, viewCanon, viewDoc, viewDocEdit, viewDocs } from "./views/docs.js";
 import { viewAddEvent, viewEdit } from "./views/edit.js";
 import { viewHome } from "./views/home.js";
 import { loadSearchDocs, searchResults, viewSearch } from "./views/search.js";
@@ -60,7 +60,8 @@ export async function render() {
     else if (name === "c" && arg) html = viewCompany(arg, sub);
     else if (name === "new") html = viewEdit(null);
     else if (name === "add") html = viewAddEvent(arg, query.get("c"), query.get("p"));
-    else if (name === "docs") html = !arg ? viewDocs() : arg === "final" ? viewFinal(sub, query) : arg === "canon" ? viewCanon(sub) : viewTopic(arg, query);
+    // 以前の「#/docs/<設問の種類>」は、その種類で絞った正典に。「#/docs/final/…」（確定版）は素材に
+    else if (name === "docs") html = arg === "canon" ? viewCanon(sub, query) : viewDocs(arg && arg !== "final" ? new URLSearchParams({ kind: arg }) : query);
     else if (name === "search") html = viewSearch();
     else if (name === "settings") html = viewSettings();
     else if (name === "doc") {
@@ -83,13 +84,20 @@ export async function render() {
 
 function afterRender(name, sub, arg) {
   // 素材の一覧は全部の素材の中身から作るので、まだ読んでいないものを読んでから描き直す
-  if (name === "docs") document.querySelector(".topic-tabs [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  if (name === "docs") document.querySelector(".kind-chips [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   if (name === "docs") loadAllDocs().then((loaded) => loaded && route().parts[0] === "docs" && render());
   if (name === "doc" && sub === "edit") bindDocCounter();
-  if (name === "docs" && arg === "final") bindFinalCounter();
+  if (name === "doc" && sub !== "edit" && arg?.startsWith("notes/") && !state.docCache.has(CANON_PATH)) {
+    getDoc(CANON_PATH).then(() => route().parts[1] === arg && route().parts[2] !== "edit" && render()).catch(() => {});
+  }
+  if (name === "docs" && arg === "canon") bindVersionCounter();
   // 節だけを直したあとは、その見出しに戻る
-  if (name === "doc" && sub !== "edit" && ui.jump != null) {
-    document.querySelector(`[data-sec="${ui.jump}"]`)?.scrollIntoView({ block: "start" });
+  // 「?at=k」（正典のノードから各社のESへ）も、その見出しへ移る
+  const at = route().query.get("at");
+  if (name === "doc" && sub !== "edit" && (ui.jump != null || at)) {
+    const el = document.querySelector(`[data-sec="${ui.jump ?? at}"]`);
+    el?.scrollIntoView({ block: "start" });
+    el?.classList.add("is-target");
     ui.jump = null;
   }
   if (name === "search") {
