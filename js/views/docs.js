@@ -159,7 +159,7 @@ export function viewDocs(query = new URLSearchParams()) {
   const t = TOPICS.find((x) => x.key === key);
 
   html += `<div class="docs-grid"><section class="docs-canon"><h2 class="sec">正典<span class="count">${nodes.length}</span><a class="act" href="${canonLink()}">派生のグラフ</a></h2>
-    <p class="hint">ESの元になる事実を、ラベルを付けて項目ごとに持っています。各社のESは、ここの事実から作ります。</p>
+    <p class="hint">ESの元になる事実です。項目ごとにラベル（K1-A など）を付け、それを使った各社のESとつないでいます。</p>
     ${nodes.length ? kindChips(nodes, key, "#/docs") : ""}
     ${t ? `<p class="sec-hint hint">「${esc(t.name)}」の設問（${esc(t.ask)}）に使えるノード。</p>` : ""}
     <ul class="kcards">${shown.map((n) => nodeCard(n, all.filter((x) => inNode(x.from, n.id)))).join("") || `<li class="hint">${loadingNote() || (nodes.length ? "この種類のノードはまだありません。" : `<a href="${docLink(CANON_PATH)}">正典</a>がまだありません。`)}</li>`}</ul></section>`;
