@@ -95,7 +95,7 @@ function programPanel(c, p) {
   let html = `<section class="prog-panel">
     <header class="prog-head"><h3 class="prog-title">${esc(p.title || p.kind)}</h3>${editBtn(`prog:${key}`, "この選考ルートを編集")}</header>
     ${track(c, p)}
-    <div class="prog-now">
+    <div class="prog-now${s === "todo" && p.step ? ` stg-${stageKey(p.step)}` : ""}">
       <div class="prog-state">${now}${s === "plan" && recruit ? `<span class="prog-recruit">${recruit}</span>` : ""}
         <button class="btn primary state-btn ${s}" data-sheet="p:${key}" aria-haspopup="dialog" aria-label="状況を変える（いまは${esc(STATES[s].label)}${waiting ? "・結果待ち" : ""}）">状況を変える</button></div>`;
   if (waiting) {
@@ -133,7 +133,7 @@ function programPanel(c, p) {
 function linkBar(c, p) {
   const m = c.mypage;
   const slugE = esc(c.slug);
-  const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  const link = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}${ICONS.out}</a>`;
   const seen = new Set();
   const links = [[c.recruitUrl, "採用ページ"], [p?.url, "募集ページ"], [p?.entryUrl, "エントリー"]]
     .filter(([u]) => u && !seen.has(u) && seen.add(u))
@@ -186,7 +186,7 @@ function timeline(c, p) {
 
 export function viewCompany(slug, pid) {
   const c = bySlug(slug);
-  if (!c) return `<p class="empty">この企業は見つかりません。<a href="#/companies">企業一覧に戻る</a></p>`;
+  if (!c) return `<p class="empty">この企業は見つかりません。<a class="btn small" href="#/companies">企業一覧に戻る</a></p>`;
   const p = programOf(c, pid) || defaultProgram(c);
   const slugE = esc(c.slug);
   const meta = [c.industry, c.salary ? `初任給 ¥${Number(c.salary).toLocaleString()}` : "", c.avgSalary].filter(Boolean);

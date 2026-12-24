@@ -1,7 +1,7 @@
 /* 検索 */
 
 #results { margin-top: 12px; }
-.results { margin: 0; padding: 0; border-radius: 12px; background: var(--surface); list-style: none; }
+.results { margin: 0; padding: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); list-style: none; }
 .results li { position: relative; padding: 11px 16px; }
 .results li:hover { background: var(--sunk); }
 .results li + li { border-top: 1px solid var(--line); }

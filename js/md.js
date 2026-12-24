@@ -18,7 +18,7 @@ function resolvePath(dir, href) {
 function link(label, href, ctx) {
   const raw = href.replace(/&amp;/g, "&");
   if (/^https?:\/\//.test(raw)) {
-    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    return `<a href="${href}" title="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   }
   const path = raw.split("#")[0];
   if (path.endsWith(".md")) {
@@ -26,6 +26,13 @@ function link(label, href, ctx) {
     return `<a href="#/doc/${encodeURIComponent(full)}">${label}</a>`;
   }
   return label;
+}
+
+// 裸の URL は長いので「ホスト/…/末尾」に縮める（全体は title に）
+function shortUrl(url) {
+  const [, host, path = ""] = url.match(/^https?:\/\/(?:www\.)?([^/?#]+)([^?#]*)/) || [, url];
+  const last = path.split("/").filter((x) => x && !/^index\./.test(x)).pop() || "";
+  return last ? `${host}/${path.split("/").filter(Boolean).length > 1 ? "…/" : ""}${last.length > 24 ? `${last.slice(0, 23)}…` : last}` : host;
 }
 
 export function inline(text, ctx = {}) {
@@ -41,7 +48,7 @@ export function inline(text, ctx = {}) {
       body += ")";
       tail = tail.slice(1);
     }
-    return hold(link(body, body, ctx)) + tail;
+    return hold(link(shortUrl(body), body, ctx)) + tail;
   });
   s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/~~(.+?)~~/g, "<del>$1</del>");

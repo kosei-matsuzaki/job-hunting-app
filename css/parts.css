@@ -7,22 +7,22 @@
 .stg, .tag-wait, .tag-draft, .sent, .pill, .tl-done {
   display: inline-block;
   flex: none;
-  padding: 1px 7px;
-  border-radius: 5px;
+  padding: 1px 9px;
+  border-radius: 7px;
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.55;
   white-space: nowrap;
 }
-.stg { background: var(--st); color: var(--on-st); }
-.is-result .stg { background: none; box-shadow: inset 0 0 0 1.5px var(--st); color: var(--st); }
+.stg { background: color-mix(in srgb, var(--st) 13%, var(--surface)); color: var(--st); }
+.is-result .stg { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--st) 45%, var(--surface)); color: var(--st); }
 .tag-wait { background: var(--hatch); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface); }
 .tag-draft { box-shadow: inset 0 0 0 1px var(--edge); color: var(--sub); }
 .sent { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); }
 .tl-done { margin-right: 6px; background: var(--sunk); color: var(--sub); font-weight: 500; }
 
 .pill { box-shadow: inset 0 0 0 1px var(--edge); color: var(--sub); }
-.pill.todo { background: var(--ink); box-shadow: none; color: var(--on-ink); }
+.pill.todo { background: var(--fill); box-shadow: none; color: var(--on-ink); }
 .pill.offer { background: var(--gold); box-shadow: none; color: #17212f; }
 .pill:is(.skip, .declined, .rejected) { box-shadow: none; background: var(--sunk); color: var(--faint); }
 
@@ -37,11 +37,11 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 4px 14px;
   align-items: start;
-  padding: 12px 14px 12px 20px;
+  padding: 14px 16px 14px 24px;
 }
 .ag-row + .ag-row { border-top: 1px solid var(--line); }
 /* 左の帯が段階の色 */
-.ag-row::before { content: ""; position: absolute; top: 14px; bottom: 14px; left: 7px; width: 4px; border-radius: 2px; background: var(--st); }
+.ag-row::before { content: ""; position: absolute; top: 16px; bottom: 16px; left: 9px; width: 4px; border-radius: 2px; background: var(--st); }
 .ag-row.is-result::before { background: repeating-linear-gradient(var(--st) 0 4px, transparent 4px 7px); }
 .ag-row:hover { background: color-mix(in srgb, var(--sunk) 60%, transparent); }
 .ag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
@@ -49,7 +49,7 @@
 /* 行のどこを押しても企業のページへ。ボタンとチェックはその上に置く */
 .ag-co::after { content: ""; position: absolute; inset: 0; }
 .ag-row :is(.ag-act, .tasks) { position: relative; z-index: 1; }
-.ag-row:hover .ag-co { text-decoration: underline; text-decoration-thickness: 1px; }
+.ag-row:hover .ag-co { color: var(--link); }
 .ag-route { color: var(--faint); font-size: 0.75rem; white-space: nowrap; }
 .ag-title { color: var(--sub); font-size: 0.875rem; line-height: 1.6; }
 .ag-sub { color: var(--faint); font-size: 0.8125rem; }
@@ -66,7 +66,7 @@
 .ag-main .tasks { margin-top: 4px; }
 .task label { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 5px 0; color: var(--ink); font-size: 0.875rem; font-weight: 400; line-height: 1.5; cursor: pointer; }
 .task input { width: 18px; height: 18px; margin-top: 1.5px; }
-.task label:hover span { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.task label:hover input { border-color: var(--fill); }
 
 /* ---------- 進み具合の線（小さいもの。大きいものは company.css） ---------- */
 .track-mini { display: inline-flex; flex: none; align-items: center; }
@@ -90,6 +90,9 @@
 .md h2 { margin: 10px 0 8px; font-size: 1.375rem; }
 .md h3 { margin: 28px 0 8px; font-size: 1.1875rem; }
 .md h4, .md h5 { margin: 22px 0 6px; font-size: 1rem; }
+/* 文中のリンクは下線でなく、うすい札に */
+.md a, .from { padding: 1px 7px; border-radius: 6px; background: var(--tonal); color: var(--link); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+:is(.md a, .from):hover { background: var(--tonal-hover); }
 .md p { margin: 0 0 12px; }
 .md > :last-child { margin-bottom: 0; }
 .md hr { margin: 28px 0; border: 0; border-top: 1px solid var(--line); }

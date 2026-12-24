@@ -22,7 +22,7 @@ export function viewLogin(message = "") {
       <h1 class="login-title">就活ボード</h1>
       <p>データは非公開リポジトリ <code>${esc(cfg.repo)}</code> に置いてあります。読むために、この端末で一度だけ GitHub のトークンを入れてください。</p>
       <ol class="steps">
-        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">トークンの作成ページ</a>を開く</li>
+        <li><a class="btn small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">トークンの作成ページ</a>を開く</li>
         <li>Repository access で「Only select repositories」→ <code>job-hunting</code> だけを選ぶ</li>
         <li>Permissions の Contents を「Read and write」にして作成</li>
         <li>表示された <code>github_pat_…</code> を下に貼る</li>

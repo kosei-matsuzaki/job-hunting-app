@@ -3,7 +3,8 @@
 import { ENDED, KIND_SHORT, PRIORITY_LABEL, STATE_RANK, STATES } from "./config.js";
 import { daysUntil, fmtDate, remainText, urgency } from "./dates.js";
 import { esc } from "./md.js";
-import { flowIndex, isUndated, isWaiting, nextEvent, pendingResult, resultEvent, stageKey, stepEvents } from "./model.js";
+import { flowIndex, isDropped, isUndated, isWaiting, nextEvent, pendingResult, resultEvent, stageKey, stepEvents } from "./model.js";
+import { state } from "./store.js";
 
 export const ICONS = {
   globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
@@ -16,6 +17,7 @@ export const ICONS = {
   doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>',
   prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>',
   next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>',
+  out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg>',
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
 };
 
@@ -31,6 +33,9 @@ export const statePill = (s) => `<span class="pill ${s}">${STATES[s].label}</spa
 export const waitTag = '<span class="tag-wait">結果待ち</span>';
 
 export const stars = (c) => (c.priority ? `<span class="stars-mini" title="志望度: ${PRIORITY_LABEL[c.priority]}">${"★".repeat(c.priority)}</span>` : "");
+
+// いま進んでいる（選考中・内定の）ルートのうち、先頭のもの
+export const liveProgram = (c) => sortPrograms(c).find((p) => p.state === "todo" || p.state === "offer");
 
 // 選考ルートを、選考中・内定 → 応募前 → 終了の順に。同じなら次の予定が近い順
 export function sortPrograms(c) {
@@ -96,4 +101,19 @@ export function loginButtons(c) {
     m.id && `<button type="button" class="lg-btn" data-copy="${esc(m.id)}" data-copy-label="ID" title="IDをコピー" aria-label="${esc(c.name)} のIDをコピー">${ICONS.copy}<span>ID</span></button>`,
     m.password && `<button type="button" class="lg-btn" data-copy="${esc(m.password)}" data-copy-label="パスワード" title="パスワードをコピー" aria-label="${esc(c.name)} のパスワードをコピー">${ICONS.copy}<span>PW</span></button>`,
   ].filter(Boolean).join("");
+}
+
+// 左のメニューの「選考中の企業」。点の色はいまの段階（結果待ちは斜線）、右は次の締切・日程（なければ結果の連絡）の日付。近い順
+export function sideCompanies(slug) {
+  const rows = state.companies
+    .map((c) => ({ c, p: liveProgram(c) }))
+    .filter(({ c, p }) => p && !isDropped(c))
+    .map(({ c, p }) => {
+      const nx = nextEvent(c, p.id);
+      return { c, p, date: nx?.date || resultEvent(c, p.id)?.date || "", mine: !!nx };
+    })
+    .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (b.c.priority || 0) - (a.c.priority || 0));
+  if (!rows.length) return "";
+  return `<h2>選考中の企業<span>${rows.length}</span></h2><ul>${rows.map(({ c, p, date, mine }) => `<li><a href="#/c/${esc(c.slug)}"${c.slug === slug ? ' aria-current="page"' : ""}>
+    <i class="stg-${stageKey(p.step)}${isWaiting(c, p) ? " wait" : ""}"></i><b>${esc(shortName(c))}</b>${date ? `<small class="${mine ? urgency(daysUntil(date)) : ""}">${esc(fmtDate(date).replace(/\(.\)$/, ""))}</small>` : ""}</a></li>`).join("")}</ul>`;
 }

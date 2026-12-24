@@ -1,6 +1,6 @@
 /* ホームの月のカレンダー。マスに企業の名前を段階の色で出す（塗りは自分の番、斜線は相手の番、薄いのは済み） */
 
-.cal-card { border-radius: 12px; background: var(--surface); }
+.cal-card { border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
 .cal-card > summary { display: flex; align-items: center; gap: 8px; padding: 11px 16px; font-size: 0.9375rem; font-weight: 500; list-style: none; }
 .cal-card > summary::-webkit-details-marker { display: none; }
 .cal-card > summary::after { content: ""; width: 8px; height: 8px; margin: -4px 4px 0 auto; border: solid var(--sub); border-width: 0 2px 2px 0; transform: rotate(45deg); }
@@ -15,20 +15,20 @@
 .cal-cell + .cal-cell { border-left: 1px solid var(--line); }
 .cal-cell.off { background: color-mix(in srgb, var(--sunk) 70%, transparent); }
 .cal-cell:hover { background: var(--sunk); }
-.cal-d { align-self: center; min-width: 22px; border-radius: 6px; font-size: 0.8125rem; font-weight: 500; line-height: 20px; text-align: center; }
+.cal-d { align-self: center; min-width: 24px; border-radius: 8px; font-size: 0.8125rem; font-weight: 500; line-height: 22px; text-align: center; }
 .cal-cell.off .cal-d { color: var(--sub); }
 .cal-cell.gone .cal-d, .cal-cell.out .cal-d { color: var(--faint); }
 .cal-cell.out > :not(.cal-d) { opacity: 0.55; }
-.cal-cell.today .cal-d { background: var(--ink); color: var(--on-ink); font-weight: 700; }
-.cal-cell.selected { box-shadow: inset 0 0 0 2px var(--ink); }
-.cal-cell i { overflow: hidden; padding: 0 3px; border-radius: 3px; background: var(--st); color: var(--on-st); font-size: 0.625rem; font-style: normal; font-weight: 500; line-height: 1.6; white-space: nowrap; }
+.cal-cell.today .cal-d { background: var(--fill); color: var(--on-ink); font-weight: 700; }
+.cal-cell.selected { border-radius: 8px; box-shadow: inset 0 0 0 2px var(--fill); }
+.cal-cell i { overflow: hidden; padding: 0 3px; border-radius: 5px; background: color-mix(in srgb, var(--st) 16%, var(--surface)); color: var(--st); font-size: 0.625rem; font-style: normal; font-weight: 700; line-height: 1.6; white-space: nowrap; }
 .cal-cell i.is-result { background: var(--hatch); box-shadow: inset 0 0 0 1px var(--st); color: var(--ink); text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface); }
-.cal-cell i.done { background: var(--sunk); box-shadow: none; color: var(--faint); text-shadow: none; }
+.cal-cell i.done { background: var(--sunk); box-shadow: none; color: var(--faint); font-weight: 400; text-shadow: none; }
 .cal-cell small { color: var(--faint); font-size: 0.625rem; text-align: center; }
 
 .cal-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 14px 12px; border-top: 1px solid var(--line); color: var(--sub); font-size: 0.75rem; }
 .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.cal-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--st); }
+.cal-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--st); }
 .cal-legend i.is-result { background: var(--hatch); box-shadow: inset 0 0 0 1px var(--st); }
 
 .day-sheet { padding-bottom: 6px; border-top: 1px solid var(--line); }
@@ -38,7 +38,7 @@
 @media (min-width: 760px) {
   .cal-cell i { padding: 0 5px; font-size: 0.6875rem; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .cal-card > summary { display: none; }
   .cal-card { padding-top: 6px; }
   .cal-cell { min-height: 76px; }

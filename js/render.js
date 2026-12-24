@@ -4,6 +4,7 @@ import { CANON_PATH, COMPANY_TABS } from "./config.js";
 import { getDoc, loadAllDocs } from "./data.js";
 import { explain } from "./github.js";
 import { esc } from "./md.js";
+import { sideCompanies } from "./parts.js";
 import { cfg, state, store, ui } from "./store.js";
 import { companyPool, companyRows, currentTab, searching, viewCompanies } from "./views/companies.js";
 import { viewCompany } from "./views/company.js";
@@ -63,10 +64,14 @@ export function route() {
 }
 
 export function renderChrome() {
-  const [name, , sub] = route().parts;
+  const [name, arg, sub] = route().parts;
   const tab = { c: "companies", new: "companies", doc: "docs", add: "home", calendar: "home", schedule: "home" }[name] || name;
   document.querySelectorAll(".tabs a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.tab === tab));
   document.querySelectorAll(".top-acts a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${name}`));
+  // 左の「選考中の企業」。変わったときだけ描き直す（中のスクロールの位置を保つ）
+  const side = document.getElementById("side-cos");
+  const html = cfg.token && state.loaded ? sideCompanies(name === "c" ? arg : "") : "";
+  if (side.dataset.html !== html) { side.innerHTML = html; side.dataset.html = html; }
   // 画面ごとに幅を変える（フォームや文章は読みやすい幅、一覧やダッシュボードは広く）
   $view().dataset.view = sub === "edit" && name !== "docs" ? "form" : { new: "form", add: "form", settings: "form", search: "form" }[name] || name || "home";
   document.getElementById("reload").classList.toggle("spinning", state.loading);

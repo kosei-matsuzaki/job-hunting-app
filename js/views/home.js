@@ -119,10 +119,10 @@ export function viewHome(query = new URLSearchParams()) {
   for (const e of shown) days.set(e.date, [...(days.get(e.date) || []), e]);
   const agenda = shown.length
     ? [...days].map(([iso, evs]) => dayBlock(iso, evs, hosted)).join("")
-    : `<p class="empty-panel">${f === "wait" ? "連絡を待っている結果はありません。" : "これからの予定はありません。"}<a href="#/companies">企業一覧から次の応募先を選ぶ</a></p>`;
+    : `<p class="empty-panel">${f === "wait" ? "連絡を待っている結果はありません。" : "これからの予定はありません。"}<a class="btn" href="#/companies">企業一覧から次の応募先を選ぶ</a></p>`;
 
   // カレンダー。広い画面ではいつも開き、狭い画面では畳んで上に置く
-  const wide = matchMedia("(min-width: 1024px)").matches;
+  const wide = matchMedia("(min-width: 1200px)").matches;
   return `
     <header class="page-head home-head">
       <h1 class="page-title">${t.getMonth() + 1}月${t.getDate()}日<span class="wd">${WD[t.getDay()]}曜日</span></h1>

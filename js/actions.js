@@ -1,6 +1,6 @@
 // 保存を伴う操作（元に戻せる）
 
-import { ENDED, STATES } from "./config.js";
+import { ENDED, PRIORITY_LABEL, STATES } from "./config.js";
 import { commit, MERGED } from "./data.js";
 import { isoToday } from "./dates.js";
 import { bySlug, flowIndex, programOf, stepOf } from "./model.js";
@@ -224,6 +224,37 @@ export async function dropCompany(slug, on) {
       render();
     }, ok);
   }
+}
+
+// ボードでカードを別の列へ: 志望度（p3・p2・p1・p0）を変えるか、企業として見送る（dropped）。見送りから戻すと見送りもやめる
+export async function moveCompany(slug, lane) {
+  const c = bySlug(slug);
+  const to = Number(lane.slice(1)) || 0;
+  if (!c || (lane === "dropped" ? c.dropped : !c.dropped && (c.priority || 0) === to)) return;
+  if (lane === "dropped") return dropCompany(slug, true);
+  const day = isoToday();
+  const old = { priority: c.priority, dropped: c.dropped };
+  const note = "企業の見送りをやめた";
+  // 前からある記録は、元に戻すときに消さない
+  const noted = c.history.some((h) => h.date === day && h.text === note);
+  const label = PRIORITY_LABEL[to] || "未設定";
+  const put = (x, k, v) => { if (v) x[k] = v; else delete x[k]; };
+  const ok = await commit(() => {
+    const x = bySlug(slug);
+    if (!x) return;
+    put(x, "priority", to);
+    if (!old.dropped) return;
+    delete x.dropped;
+    if (!x.history.some((h) => h.date === day && h.text === note)) x.history = [{ date: day, text: note }, ...x.history];
+  }, `${c.name}: 志望度を${label}に`, { quiet: true });
+  if (!ok) return;
+  undoable(`${c.name}を「${label}」に移しました`, () => commit(() => {
+    const x = bySlug(slug);
+    if (!x) return;
+    put(x, "priority", old.priority);
+    put(x, "dropped", old.dropped);
+    if (old.dropped && !noted) x.history = x.history.filter((h) => !(h.date === day && h.text === note));
+  }, `${c.name}: 志望度を戻す`), ok);
 }
 
 export async function addRecord(slug, text, date = isoToday()) {

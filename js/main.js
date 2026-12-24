@@ -1,5 +1,6 @@
 // 就活ボードの起動
 
+import "./board.js";
 import "./events.js";
 import { loadCache, loadCompanies, loadDocList, saving } from "./data.js";
 import { isDirty, render, route } from "./render.js";

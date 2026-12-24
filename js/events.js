@@ -161,7 +161,7 @@ window.addEventListener("beforeunload", (ev) => {
 
 // ホームの畳む欄の開閉を覚える（済みにして描き直しても閉じないように。toggle は泡立たないので捕捉で受ける）
 document.addEventListener("toggle", (ev) => {
-  if (ev.target.matches?.("#cal-card") && !matchMedia("(min-width: 1024px)").matches) ui.calOpen = ev.target.open;
+  if (ev.target.matches?.("#cal-card") && !matchMedia("(min-width: 1200px)").matches) ui.calOpen = ev.target.open;
 }, true);
 
 document.addEventListener("change", (ev) => {

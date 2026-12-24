@@ -1,6 +1,6 @@
 /* 企業の編集・予定の追加・モーダルの中のフォーム */
 
-.form-sheet, main fieldset { margin: 0 0 12px; padding: 4px 18px 8px; border: 0; border-radius: 12px; background: var(--surface); }
+.form-sheet, main fieldset { margin: 0 0 12px; padding: 4px 18px 8px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 fieldset.ev { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
