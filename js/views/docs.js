@@ -1,7 +1,7 @@
 // 画面: 素材（正典と派生・企業のノート・そのほかの素材）
 
 import { CANON_PATH, EXTRA_DOCS, STATE_RANK, TOPICS } from "../config.js";
-import { canonNodes, parseFrom } from "../canon.js";
+import { canonNodes, inNode, nodeIdOf, parseFrom } from "../canon.js";
 import { fmtDate } from "../dates.js";
 import { countChars, esc, inline, parseMarkdown, plain, renderMarkdown } from "../md.js";
 import { bySlug, companyState } from "../model.js";
@@ -142,10 +142,10 @@ function kindChips(nodes, key, base) {
 
 function nodeCard(n, kids) {
   const sent = kids.filter((x) => x.state === "sent").length;
-  return `<li><a class="kcard${n.open ? " is-open" : ""}" href="${canonLink(n.id)}">
+  return `<li><a class="kcard" href="${canonLink(n.id)}">
     <b class="canon-id">${esc(n.id)}</b>
-    <span class="kcard-body"><span class="kcard-name">${esc(n.name)}</span><span class="kcard-kinds">${n.kinds.map((k) => `<span>${esc(k)}</span>`).join("")}${n.open ? '<span class="tag-draft">未完成</span>' : ""}</span></span>
-    <span class="kcard-foot"><span>版 <b>${n.versions.length}</b></span><span${sent ? ` title="うち提出 ${sent}"` : ""}>派生 <b>${kids.length}</b></span></span>
+    <span class="kcard-body"><span class="kcard-name">${esc(n.name)}</span><span class="kcard-kinds">${n.kinds.map((k) => `<span>${esc(k)}</span>`).join("")}</span></span>
+    <span class="kcard-foot"><span>事実 <b>${n.facts.length}</b></span><span${sent ? ` title="うち提出 ${sent}"` : ""}>派生 <b>${kids.length}</b></span></span>
   </a></li>`;
 }
 
@@ -159,10 +159,10 @@ export function viewDocs(query = new URLSearchParams()) {
   const t = TOPICS.find((x) => x.key === key);
 
   html += `<div class="docs-grid"><section class="docs-canon"><h2 class="sec">正典<span class="count">${nodes.length}</span><a class="act" href="${canonLink()}">派生のグラフ</a></h2>
-    <p class="hint">ESの文章と事実の元。字数の合う版を選んで、各社のESに作り替えます。</p>
+    <p class="hint">ESの元になる事実を、ラベルを付けて項目ごとに持っています。各社のESは、ここの事実から作ります。</p>
     ${nodes.length ? kindChips(nodes, key, "#/docs") : ""}
     ${t ? `<p class="sec-hint hint">「${esc(t.name)}」の設問（${esc(t.ask)}）に使えるノード。</p>` : ""}
-    <ul class="kcards">${shown.map((n) => nodeCard(n, all.filter((x) => x.from.includes(n.id)))).join("") || `<li class="hint">${loadingNote() || (nodes.length ? "この種類のノードはまだありません。" : `<a href="${docLink(CANON_PATH)}">正典</a>がまだありません。`)}</li>`}</ul></section>`;
+    <ul class="kcards">${shown.map((n) => nodeCard(n, all.filter((x) => inNode(x.from, n.id)))).join("") || `<li class="hint">${loadingNote() || (nodes.length ? "この種類のノードはまだありません。" : `<a href="${docLink(CANON_PATH)}">正典</a>がまだありません。`)}</li>`}</ul></section>`;
 
   // 企業ごと: 選考が進んでいる企業から。応募予定・選考中でノートがない企業には作るボタン
   const notes = notePaths()
@@ -190,6 +190,10 @@ export function viewDocs(query = new URLSearchParams()) {
   return html;
 }
 
+// 正典の事実への札（ラベルだけ。項目の名前は title に）
+const factOf = (k) => canonNodes().find((n) => n.id === nodeIdOf(k))?.facts.find((f) => f.id === k);
+const fromLink = (k) => `<a class="from" href="${canonLink(k)}" title="${esc(factOf(k)?.name || "正典のノード")}">${esc(k)}</a>`;
+
 // 各社のESの1行（ノードのページの「派生した各社のES」）
 function pieceItem(x) {
   const c = noteCompany(x.path);
@@ -200,17 +204,17 @@ function pieceItem(x) {
     <div class="piece-top"><span class="piece-src">${src}${x.state === "sent" ? '<span class="sent">提出</span>' : `<span class="tag-draft">${STATE_LABEL[x.state]}</span>`}${sub ? `<small>${sub}</small>` : ""}</span>
       ${charCount(x.chars, x.max)}<button class="btn small copy" data-copy="${esc(x.text)}">${ICONS.copy}コピー</button></div>
     <details><summary><b class="piece-title">${esc(x.title)}</b><span class="piece-pre">${esc(preview)}</span></summary><div class="md">${x.html}</div></details>
-    ${x.from.length > 1 ? `<p class="piece-eps">${x.from.map((k) => `<a class="from" href="${canonLink(k)}" title="正典のノード">元 ${esc(k)}</a>`).join("")}</p>` : ""}
+    <p class="piece-eps">${x.from.map(fromLink).join("")}</p>
   </li>`;
 }
 
 // ---------- 正典と派生 ----------
-// 正典（profile/正典.md）のノードから、各社のES（ノートの情報の行の「元: K1」）への派生
+// 正典（profile/正典.md）のノードから、各社のES（ノートの情報の行の「元: K1-A」）への派生
 
 const SENT_FIRST = { sent: 0, final: 0, draft: 1, old: 2 };
 const derivedOf = (id) =>
   notePieces()
-    .filter((x) => x.from.includes(id))
+    .filter((x) => inNode(x.from, id))
     .sort((a, b) => SENT_FIRST[a.state] - SENT_FIRST[b.state] || b.date.localeCompare(a.date) || coRank(a.path) - coRank(b.path));
 
 // 派生の線: 左のノードの真ん中から、右の各社のESの真ん中へ。ESの付箋は高さが決まっているので、計らずに描ける
@@ -228,18 +232,20 @@ function edges(kids) {
   return `<svg class="cg-edges" width="${EDGE_W}" height="${h}" viewBox="0 0 ${EDGE_W} ${h}" aria-hidden="true"><circle cx="2" cy="${y0}" r="3"/>${paths.join("")}</svg>`;
 }
 
-function kidItem(x) {
+// node を渡すと、そのノードのどの事実を使ったか（A・C・E）を添える
+function kidItem(x, node = "") {
   const c = noteCompany(x.path);
+  const used = node ? x.from.filter((k) => nodeIdOf(k) === node && k !== node).map((k) => k.split("-")[1]).join("・") : "";
   return `<li><a class="cg-kid is-${x.state}" href="${qLink(x)}" title="${esc(x.title)}">
     <span class="cg-kid-top"><b>${esc(c ? c.name : docName(x.path))}</b><span class="cg-state">${STATE_LABEL[x.state]}${x.date ? ` ${esc(fmtDate(x.date))}` : ""}</span><span class="chars">${x.chars}${x.max ? `<small>／${x.max}</small>` : "字"}</span></span>
-    <span class="cg-kid-q">${esc(x.title)}</span></a></li>`;
+    <span class="cg-kid-sub"><span class="cg-kid-q">${esc(x.title)}</span>${used ? `<span class="cg-kid-facts">${esc(used)}</span>` : ""}</span></a></li>`;
 }
 
 function graphNode(n, total, more) {
-  return `<a class="cg-node${n.open ? " is-open" : ""}" href="${canonLink(n.id)}">
+  return `<a class="cg-node" href="${canonLink(n.id)}">
     <span class="cg-node-top"><b class="canon-id">${esc(n.id)}</b><span class="kcard-kinds">${n.kinds.map((k) => `<span>${esc(k)}</span>`).join("")}</span><span class="cg-node-n">${total}</span></span>
     <span class="cg-node-name">${esc(n.name)}</span>
-    <span class="cg-node-lens">${n.versions.map((v) => `${v.chars}`).join("・")}字</span>
+    <span class="cg-node-lens">事実 ${n.facts.length}項目</span>
     ${more ? `<span class="cg-node-more">ほか ${more} 件はノードのページに</span>` : ""}
   </a>`;
 }
@@ -252,7 +258,7 @@ function viewCanonGraph(query) {
   const linked = all.filter((x) => x.from.length);
   const orphans = all.filter((x) => !x.from.length).sort((a, b) => coRank(a.path) - coRank(b.path));
   let html = `<a class="back" href="#/docs">素材</a>
-    <header class="page-head"><h1 class="page-title">正典と派生</h1><p class="page-sub">左が正典のノード、右がそこから作った各社のESです。ノートで設問の情報の行に「元: K1」と書くと、線でつながります。</p>
+    <header class="page-head"><h1 class="page-title">正典と派生</h1><p class="page-sub">左が正典のノード、右がその事実から作った各社のESです。ESの右下の文字は、使った事実の項目（A なら K1-A）です。</p>
       <p class="cg-stats"><span><b>${nodes.length}</b>ノード</span><span><b>${linked.length}</b>つながったES</span><span><b>${linked.filter((x) => x.state === "sent").length}</b>提出</span>${orphans.length ? `<span><b>${orphans.length}</b>未接続</span>` : ""}</p>
       <p class="cg-legend"><span class="cg-key is-sent">提出したES</span><span class="cg-key is-draft">下書き・以前の版</span><a class="act" href="${docLink(CANON_PATH)}">${ICONS.doc}正典のファイル</a></p></header>`;
   if (!nodes.length) return html + `<p class="hint">${loadingNote() || "正典がまだありません。"}</p>`;
@@ -263,64 +269,58 @@ function viewCanonGraph(query) {
     const kids = all.slice(0, KIDS_MAX);
     const more = all.length - kids.length;
     return `<section class="cg-row${kids.length ? "" : " is-alone"}" id="cg-${esc(n.id)}">${graphNode(n, all.length, more)}${kids.length
-      ? `${edges(kids)}<ul class="cg-kids">${kids.map(kidItem).join("")}</ul>`
+      ? `${edges(kids)}<ul class="cg-kids">${kids.map((x) => kidItem(x, n.id)).join("")}</ul>`
       : '<p class="cg-none hint">派生したESはまだありません。</p>'}</section>`;
   }).join("")}</div>`;
   if (orphans.length && !key) {
     html += `<details class="note-missing cg-orphans"><summary>まだ正典につないでいないES<span class="count">${orphans.length}</span></summary>
-      <p class="hint">ノートで設問の情報の行に「元: K1」と書くと、上のノードの右に並びます。</p><ul class="cg-kids">${orphans.map(kidItem).join("")}</ul></details>`;
+      <p class="hint">ノートで設問の情報の行に「元: K1-A」と書くと、上のノードの右に並びます。</p><ul class="cg-kids">${orphans.map((x) => kidItem(x)).join("")}</ul></details>`;
   }
   return html;
 }
 
-// 版の札。見出しに字数があれば、それと比べる
-function versionCard(v) {
-  return `<article class="version canon-version">
-    <div class="version-top"><h3>${esc(v.head)}</h3>${charCount(v.chars, v.limit)}<button class="btn small copy" data-copy="${esc(v.text)}">${ICONS.copy}コピー</button></div>
-    <div class="version-body">${renderMarkdown(v.body, { dir: "profile" })}</div>
-    ${v.memo ? `<div class="version-memo md">${renderMarkdown(v.memo, { dir: "profile" })}</div>` : ""}
+// 事実の項目の札: ラベル・事実・出典や注意・その事実を使った各社のES
+function factCard(f, kids) {
+  const used = kids.filter((x) => x.from.includes(f.id));
+  return `<article class="fact" id="${esc(f.id)}">
+    <h3 class="fact-head"><b class="fact-id">${esc(f.id)}</b>${esc(f.name)}</h3>
+    <div class="md fact-body">${renderMarkdown(f.body, { dir: "profile" })}</div>
+    ${f.notes.length ? `<dl class="fact-notes">${f.notes.map((n) => `<div${n.type === "未確認" ? ' class="is-ask"' : ""}><dt>${esc(n.type || "メモ")}</dt><dd class="md">${inline(n.text, { dir: "profile" })}</dd></div>`).join("")}</dl>` : ""}
+    ${used.length ? `<details class="fact-used"><summary>この事実を使ったES<span class="count">${used.length}</span></summary><ul class="cg-kids">${used.map((x) => kidItem(x)).join("")}</ul></details>` : ""}
   </article>`;
 }
 
-// ノードのページ: 版（本文と字数違い）、そこから作った各社のES、事実
+// ノードのページ: 事実の項目と、そこから作った各社のES
 function viewCanonNode(id) {
-  const doc = state.docCache.get(CANON_PATH);
-  const n = canonNodes().find((x) => x.id === id);
-  if (!n) return `<a class="back" href="${canonLink()}">正典と派生</a><p class="hint">${doc || !state.docs ? "このノードは見つかりません。" : "読み込み中…"}</p>`;
-  const kids = derivedOf(id);
   const nodes = canonNodes();
+  const n = nodes.find((x) => x.id === id);
+  if (!n) return `<a class="back" href="${canonLink()}">正典と派生</a><p class="hint">${nodes.length || !state.docs ? "このノードは見つかりません。" : "読み込み中…"}</p>`;
+  const kids = derivedOf(id);
   const i = nodes.indexOf(n);
   const step = (m, label) => (m ? `<a class="btn small" href="${canonLink(m.id)}" aria-label="${label}: ${esc(m.name)}">${label === "前のノード" ? "‹" : ""} ${esc(m.id)} ${label === "次のノード" ? "›" : ""}</a>` : "");
-  let html = `<a class="back" href="${canonLink()}">正典と派生</a>
-    <header class="page-head"><p class="canon-head-id"><b class="canon-id">${esc(n.id)}</b>${n.open ? '<span class="tag-draft">未完成（【】が残っている）</span>' : ""}<span class="canon-step">${step(nodes[i - 1], "前のノード")}${step(nodes[i + 1], "次のノード")}</span></p><h1 class="page-title">${esc(n.name)}</h1>
+  return `<a class="back" href="${canonLink()}">正典と派生</a>
+    <header class="page-head"><p class="canon-head-id"><b class="canon-id">${esc(n.id)}</b><span class="canon-step">${step(nodes[i - 1], "前のノード")}${step(nodes[i + 1], "次のノード")}</span></p><h1 class="page-title">${esc(n.name)}</h1>
       ${n.desc ? `<div class="page-sub md">${renderMarkdown(n.desc, { dir: "profile" })}</div>` : ""}
       <p class="theme-meta">${n.kinds.map((k) => {
         const tp = TOPICS.find((x) => x.name === k);
         return tp ? `<a class="chip" href="#/docs?kind=${tp.key}">${esc(k)}</a>` : `<span class="chip">${esc(k)}</span>`;
       }).join("")}</p></header>
-    <div class="theme-layout"><div class="theme-main"><h2 class="sec">版<span class="count">${n.versions.length}</span></h2>`;
-  html += n.versions.map(versionCard).join("");
-  html += `</div><aside class="theme-refs">`;
-  if (n.facts.length) {
-    html += `<h2 class="sec">事実</h2><p class="sec-hint hint">ESにはここにある事実だけを使います。</p>`;
-    html += n.facts.map((f) => `<details class="ref fact"${f.head === "事実" ? " open" : ""}><summary>${esc(f.head)}${f.head.startsWith("まだ分からない") && n.unknown ? `<small>${n.unknown}件</small>` : ""}</summary><div class="md">${renderMarkdown(f.body, { dir: "profile" })}</div></details>`).join("");
-  }
-  html += `<h2 class="sec">派生した各社のES<span class="count">${kids.length}</span></h2>
-    <ul class="pieces">${kids.map(pieceItem).join("") || `<li class="hint">${loadingNote() || "まだありません。各社のノートで、設問の情報の行に「元: " + esc(n.id) + "」と書くと、ここに出ます。"}</li>`}</ul>`;
-  return html + `</aside></div>`;
+    <div class="theme-layout"><div class="theme-main"><h2 class="sec">事実<span class="count">${n.facts.length}</span>${n.unknown ? `<small class="fact-ask">未確認 ${n.unknown}件</small>` : ""}</h2>
+      ${n.facts.map((f) => factCard(f, kids)).join("")}</div>
+    <aside class="theme-refs"><h2 class="sec">派生した各社のES<span class="count">${kids.length}</span></h2>
+      <ul class="pieces">${kids.map(pieceItem).join("") || `<li class="hint">${loadingNote() || `まだありません。各社のノートで、設問の情報の行に「元: ${esc(n.id)}-A」のように書くと、ここに出ます。`}</li>`}</ul></aside></div>`;
 }
 
-export const viewCanon = (id, query = new URLSearchParams()) => (id ? viewCanonNode(decodeURIComponent(id)) : viewCanonGraph(query));
+export const viewCanon = (id, query = new URLSearchParams()) => (id ? viewCanonNode(nodeIdOf(decodeURIComponent(id))) : viewCanonGraph(query));
 
 // ---------- 素材のファイル ----------
 
 // ESの設問のカード。閉じているときは設問と状態・字数とコピー、開くと文章が出る（欄がいくつもある設問のコピーは欄ごとに）
 function questionCard(q) {
   const stamp = q.state === "sent" ? `<span class="sent">提出${q.date ? ` ${esc(fmtDate(q.date))}` : ""}</span>` : `<span class="tag-draft">${STATE_LABEL[q.state]}</span>`;
-  const nodes = canonNodes();
   const from = q.from.map((k) => {
-    const n = nodes.find((x) => x.id === k);
-    return `<a class="from" href="${canonLink(k)}" title="正典のノード"><b>${esc(k)}</b>${n ? esc(n.name.replace(/（.*$/, "")) : ""}</a>`;
+    const name = (factOf(k) || canonNodes().find((n) => n.id === k))?.name || "";
+    return `<a class="from" href="${canonLink(k)}" title="正典の事実"><b>${esc(k)}</b>${esc(name.replace(/（.*$/, ""))}</a>`;
   }).join("");
   const multi = q.fields.length >= 2;
   const size = multi ? `<span class="chars">${q.fields.length}欄</span>` : q.chars ? charCount(q.chars, q.max) : q.html ? "" : '<span class="faint">文面なし</span>';
@@ -412,7 +412,8 @@ export function viewDoc(path, doc) {
     ${toc}
     <article class="md">`;
   for (const s of secs) {
-    if (s.head) html += secHead(s, dir, `s-${s.k}`);
+    // 正典は事実のデータなので、見出しに字数・コピーを付けない
+    if (s.head) html += secHead(path === CANON_PATH ? { ...s, blocks: [] } : s, dir, `s-${s.k}`);
     html += s.blocks.filter((b) => s.head || b.type !== "h").map((b) => b.html).join("");
   }
   return html + `</article></div>`;

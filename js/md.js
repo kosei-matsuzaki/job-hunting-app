@@ -50,6 +50,8 @@ export function inline(text, ctx = {}) {
     }
     return hold(link(shortUrl(body), body, ctx)) + tail;
   });
+  // 正典の事実のラベル（K1-A）は、その項目へのリンクにする。素材のファイルの中では、ノードだけの番号（K1）も
+  s = s.replace(ctx.dir ? /(?<![\w-])K\d+(?:-[A-Z]+)?(?![\w-])/g : /(?<![\w-])K\d+-[A-Z]+(?![\w-])/g, (k) => hold(canonRef(k)));
   s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/~~(.+?)~~/g, "<del>$1</del>");
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => tokens[i]);
@@ -73,10 +75,11 @@ function splitRow(line) {
     .map((c) => c.trim().replace(/\\\|/g, "|"));
 }
 
-// ESの文章の情報の行: 「> 種類: ガクチカ｜字数: 200字以内｜状態: 提出 2026-10-30｜ルート: 早期選考｜元: K1」（「話: E1」は以前の番号）
+// ESの文章の情報の行: 「> 種類: ガクチカ｜字数: 200字以内｜状態: 提出 2026-10-30｜ルート: 早期選考｜元: K1-A」（「話: E1」は以前の番号）
 const META_KEYS = ["種類", "字数", "状態", "ルート", "話", "元"];
-// 「元: K1・K2」は正典のノードへのリンクにする
-const metaFrom = (v) => esc(v).replace(/K\d+/g, (k) => `<a href="#/docs/canon/${k}">${k}</a>`);
+// 「元: K1-A・K2-C」は正典の事実へのリンクにする
+const canonRef = (k) => `<a href="#/docs/canon/${k}">${k}</a>`;
+const metaFrom = (v) => esc(v).replace(/K\d+(?:-[A-Z]+)?/g, canonRef);
 
 export function parseMeta(line) {
   const pairs = line.split("｜").map((x) => x.match(/^\s*([^:：]+)[:：]\s*(.*?)\s*$/));

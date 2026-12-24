@@ -1,92 +1,62 @@
 // 正典: profile/正典.md
-// ESの文章と事実の、ただ1つの共通資料。「## K1. 名前」がノードで、その下の「> 種類: …」が情報の行、
-// 「### 本文」「### 400字」などが版。ノードの終わりの「### 事実」「### 深掘り」「### まだ分からないこと」は版ではなく事実の元帳。
-// 版のメモ（版の下の「> 」の行）に「提出」とあるものは、その会社に出したそのままの文。
-// 各社のESは、ノートの情報の行の「元: K1」でノードにつながる
+// ESの元になる事実の、ただ1つのデータ。「## K1. 名前」がノード（話題）で、その下の「> 種類: …」が情報の行、
+// 「### K1-A. 名前」が事実の項目。項目の下の「> 」の行は、出典・注意・推測・未確認。文章の版は持たない。
+// 各社のESは、ノートの情報の行の「元: K1-A・K1-E」で項目につながる
 
 import { CANON_PATH, TOPICS } from "./config.js";
-import { countChars, parseMeta } from "./md.js";
+import { parseMeta } from "./md.js";
 import { state } from "./store.js";
 
 const NODE = /^## (K\d+)\.\s*(.*)$/;
-const FACT = /^(事実|深掘り|まだ分からない)/;
+const FACT = /^### (K\d+-[A-Z]+)\.\s*(.*)$/;
+const NOTE = /^(出典|注意|推測|未確認)[:：]\s*(.*)$/;
 const parsed = new WeakMap();
 
-// 「元: K1・K3」→ ["K1", "K3"]
-export const parseFrom = (s = "") => s.match(/K\d+/g) || [];
-// 見出しの「400字」「（1つ50字）」→ 400。版の字数と比べる上限
-export const limitOf = (head = "") => Number(head.match(/(\d+)字/)?.[1]) || 0;
-// 「まだ分からないこと」の項目の数（番号付き・箇条書き）
-const countItems = (body) => body.split("\n").filter((l) => /^\s*(\d+\.|[-*])\s+(?!~~)/.test(l)).length;
+// 「元: K1-A・K3」→ ["K1-A", "K3"]（ノードだけを指す書き方も読む）
+export const parseFrom = (s = "") => s.match(/K\d+(?:-[A-Z]+)?/g) || [];
+export const nodeIdOf = (label) => label.split("-")[0];
+export const inNode = (from, id) => from.some((k) => nodeIdOf(k) === id);
 
 export function parseCanon(doc) {
   if (parsed.has(doc)) return parsed.get(doc);
-  const lines = doc.text.split("\n");
-  const nodes = [];
+  const list = [];
   let node = null;
-  let ver = null;
-  let code = false;
-  lines.forEach((line, i) => {
-    const fence = line.trim().startsWith("```");
-    const m = !code && line.match(NODE);
-    if (fence) code = !code;
+  let fact = null;
+  for (const line of doc.text.split("\n")) {
+    const m = line.match(NODE);
     if (m) {
-      node = { id: m[1], name: m[2].trim(), meta: {}, desc: [], secs: [], line: i };
-      ver = null;
-      nodes.push(node);
-      return;
+      node = { id: m[1], name: m[2].trim(), kinds: [], desc: [], facts: [] };
+      fact = null;
+      list.push(node);
+      continue;
     }
-    if (!node) return;
-    if (!code && !fence && /^## /.test(line)) {
-      node = null;
-      return;
+    if (/^## /.test(line)) node = null;
+    if (!node) continue;
+    const f = line.match(FACT);
+    if (f) {
+      fact = { id: f[1], name: f[2].trim(), body: [], notes: [] };
+      node.facts.push(fact);
+      continue;
     }
-    if (!code && !fence && /^### /.test(line)) {
-      ver = { head: line.replace(/^###\s*/, "").trim(), body: [], memo: [], line: i };
-      node.secs.push(ver);
-      return;
+    if (!line.startsWith(">")) {
+      (fact ? fact.body : node.desc).push(line);
+      continue;
     }
-    if (!code && !fence && line.startsWith(">")) {
-      const text = line.replace(/^>\s?/, "");
-      const meta = !ver && !Object.keys(node.meta).length && parseMeta(text);
-      if (meta) node.meta = meta;
-      else (ver ? ver.memo : node.desc).push(text);
-    } else (ver ? ver.body : node.desc).push(line);
-  });
-  const list = nodes.map((n) => {
-    const kinds = (n.meta.種類 || "").split(/[、,]/).map((s) => s.trim()).filter(Boolean);
-    const secs = n.secs.map((v) => {
-      const body = v.body.join("\n").replace(/\n{3,}/g, "\n\n").trim();
-      const memo = v.memo.join("\n").trim();
-      return {
-        head: v.head,
-        body,
-        memo,
-        // ESの欄に貼るときは、段落の間の空行を1つの改行にする
-        text: body.replace(/\n\s*\n/g, "\n"),
-        chars: countChars(body),
-        limit: limitOf(v.head),
-        line: v.line,
-        fact: FACT.test(v.head),
-      };
-    });
-    const versions = secs.filter((v) => !v.fact && v.body);
-    const facts = secs.filter((v) => v.fact && v.body);
-    return {
-      id: n.id,
-      name: n.name,
-      desc: n.desc.join("\n").trim(),
-      kinds,
-      topics: TOPICS.filter((t) => kinds.includes(t.name)).map((t) => t.key),
-      versions,
-      facts,
-      // まだ分からない事実の数
-      unknown: facts.filter((f) => f.head.startsWith("まだ分からない")).reduce((a, f) => a + countItems(f.body), 0),
-      // 版が未完成（【】が残っている）か。出した文の【良かった点】のような見出しは数えない
-      open: versions.some((v) => !v.memo.includes("提出") && /【[^】]*】/.test(v.body)),
-      line: n.line,
-    };
-  });
+    const text = line.replace(/^>\s?/, "");
+    const meta = !fact && parseMeta(text);
+    if (meta) node.kinds = (meta.種類 || "").split(/[、,]/).map((s) => s.trim()).filter(Boolean);
+    else if (fact) {
+      const n = text.match(NOTE);
+      fact.notes.push(n ? { type: n[1], text: n[2] } : { type: "", text });
+    } else node.desc.push(text);
+  }
+  for (const n of list) {
+    n.desc = n.desc.join("\n").trim();
+    n.topics = TOPICS.filter((t) => n.kinds.includes(t.name)).map((t) => t.key);
+    for (const f of n.facts) f.body = f.body.join("\n").trim();
+    // 本人に聞きたいことの数
+    n.unknown = n.facts.reduce((a, f) => a + f.notes.filter((x) => x.type === "未確認").length, 0);
+  }
   parsed.set(doc, list);
   return list;
 }

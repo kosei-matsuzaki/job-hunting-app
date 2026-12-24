@@ -329,8 +329,8 @@ window.addEventListener("hashchange", () => {
   const inPage = a && b && a[1] === b[1] && a[2] !== "edit" && b[2] !== "edit";
   lastHash = location.hash;
   const back = !!history.state?.place; // 戻る・進むで来た画面は、render が読んでいた場所に戻す
+  // 先に一番上へ。render が正典の事実（#/docs/canon/K1-A）などへ移したあとで、上に戻さない
+  if (!back && !inPage) window.scrollTo(0, 0);
   render();
-  if (back) return;
-  if (inPage) document.querySelector(".prog-list")?.scrollIntoView({ block: "nearest" });
-  else window.scrollTo(0, 0);
+  if (!back && inPage) document.querySelector(".prog-list")?.scrollIntoView({ block: "nearest" });
 });

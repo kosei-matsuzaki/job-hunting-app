@@ -28,6 +28,7 @@ export function applyCss(root) {
 // 読んでいた場所。描き直しても、戻る・進むで戻っても、ブラウザがタブを読み直しても、同じ所から読めるようにする。
 // 履歴の1つ1つ（history.state）に残すので、リンクから新しく開いたときは一番上から始まる
 history.scrollRestoration = "manual";
+let factTo = null; // これから移る正典の事実（素材を読み終えて、その項目が描けたら移る）
 let drawn = null; // 描き終えた画面の URL（描いている途中は null）
 const readable = () => ["doc", "docs"].includes(route().parts[0]);
 const placeNow = () => ({
@@ -99,6 +100,9 @@ export async function render() {
   const again = drawn === hash; // 同じ画面の描き直し
   const back = again ? null : history.state?.place; // 前に開いていた画面に戻ってきた
   if (!again) drawn = null;
+  // 「#/docs/canon/K1-A」は、ノードのページのその事実
+  const fact = name === "docs" && arg === "canon" && sub?.includes("-") ? sub : null;
+  if (!again) factTo = back ? null : fact;
   let html;
   try {
     // 以前の予定のタブ（#/calendar/<日>）は、その日を選んだホームに
@@ -131,6 +135,12 @@ export async function render() {
   applyCss(view);
   afterRender(name, sub, arg);
   if (place) restorePlace(place);
+  const factEl = fact && document.getElementById(fact);
+  factEl?.classList.add("is-target");
+  if (factEl && factTo) {
+    factEl.scrollIntoView({ block: "start" });
+    factTo = null;
+  }
   if (location.hash === hash) drawn = hash;
 }
 
