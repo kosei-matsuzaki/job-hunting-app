@@ -2,7 +2,7 @@
 
 import { STATES } from "../config.js";
 import { loadAllDocs } from "../data.js";
-import { fmtDate } from "../dates.js";
+import { daysUntil, fmtDate } from "../dates.js";
 import { esc } from "../md.js";
 import { allEvents, byWhen } from "../model.js";
 import { state, ui } from "../store.js";
@@ -47,9 +47,15 @@ export function searchResults(q) {
       .join("")}</ul>`;
   }
   if (events.length) {
-    html += `<h2 class="sec">予定<span class="count">${events.length}</span></h2><ul class="results">${events
-      .map((e) => `<li><a href="#/c/${esc(e.c.slug)}">${esc(e.c.name)}</a><p>${esc(fmtDate(e.date))} ${highlight(e.title, terms)}${e.done ? "（済み）" : ""}</p></li>`)
+    // これからの予定を先に。過ぎたもの・済みは新しい順にたたんでおく
+    const over = (e) => e.done || (e.date && daysUntil(e.date) < 0);
+    const list = (es) => `<ul class="results">${es
+      .map((e) => `<li><a href="#/c/${esc(e.c.slug)}">${esc(e.c.name)}</a><p>${esc(e.date ? fmtDate(e.date) : "日付なし")} ${highlight(e.title, terms)}${e.done ? "（済み）" : ""}</p></li>`)
       .join("")}</ul>`;
+    const coming = events.filter((e) => !over(e));
+    const past = events.filter(over).reverse();
+    html += `<h2 class="sec">予定<span class="count">${events.length}</span></h2>${coming.length ? list(coming) : ""}`;
+    if (past.length) html += `<details class="tl-more"${coming.length ? "" : " open"}><summary>過ぎた予定・済み ${past.length}件</summary>${list(past)}</details>`;
   }
   if (docs.length) {
     html += `<h2 class="sec">素材・ノート<span class="count">${docs.length}</span></h2><ul class="results">${docs

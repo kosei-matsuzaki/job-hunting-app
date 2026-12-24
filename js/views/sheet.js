@@ -6,11 +6,14 @@ import { STATE_GROUPS, STATES } from "../config.js";
 import { evWhen } from "../dates.js";
 import { esc } from "../md.js";
 import { bySlug, flowIndex, isResult, isWaiting, programOf, routeOfEvent, stepOf } from "../model.js";
-import { statePill } from "../parts.js";
+import { ICONS, loginButtons, statePill, waitTag } from "../parts.js";
 import { route } from "../render.js";
 
 const act = (attr, label, hint = "", primary = false) =>
   `<button type="button" class="sheet-act${primary ? " primary" : ""}" ${attr}><b>${esc(label)}</b>${hint ? `<span>${esc(hint)}</span>` : ""}</button>`;
+
+// 題（企業の名前と、ルートか予定）と、右上の閉じるボタン
+const head = (name, title, when = "") => `<div class="modal-head"><p class="sheet-title">${esc(name)}<small>${esc(title)}</small>${when ? `<small>${esc(when)}</small>` : ""}</p><button class="modal-x" value="cancel" data-close-sheet aria-label="閉じる">${ICONS.close}</button></div>`;
 
 // いまの段階でできること（ルートの状況から）。結果の連絡からは「受けた」を出さない
 function routeActs(c, p, { result = false } = {}) {
@@ -36,20 +39,15 @@ function routeActs(c, p, { result = false } = {}) {
 function routeSheet(c, p) {
   const slug = esc(c.slug);
   const pid = esc(p.id);
-  const now = [p.state === "todo" && p.step ? esc(p.step) : "", isWaiting(c, p) ? '<span class="tag wait">結果待ち</span>' : ""].filter(Boolean).join(" ");
+  const now = [p.state === "todo" && p.step ? esc(p.step) : "", isWaiting(c, p) ? waitTag : ""].filter(Boolean).join(" ");
   const acts = routeActs(c, p).join("");
   return `
     <form method="dialog" class="sheet-inner">
-      <p class="sheet-title">${esc(c.name)}<small>${esc(p.title || p.kind)}</small></p>
+      ${head(c.name, p.title || p.kind)}
       <p class="sheet-now">いま ${statePill(p.state)} ${now}</p>
       ${acts ? `<div class="sheet-acts">${acts}</div>` : ""}
-      <p class="sheet-group">状況を選ぶ</p>
-      ${STATE_GROUPS.map((g) => `
-        <div class="sheet-options">
-          ${g.states.map((st) => `<button type="button" class="sheet-opt${st === p.state ? " current" : ""}" data-state="${slug}:${pid}:${st}">
-            ${statePill(st)}<span>${esc(STATES[st].hint)}</span>${st === p.state ? "<em>いま</em>" : ""}</button>`).join("")}
-        </div>`).join("")}
-      <button class="btn wide" value="cancel" data-close-sheet>閉じる</button>
+      <p class="sheet-group">状況を直接選ぶ</p>
+      <div class="sheet-options">${STATE_GROUPS.flatMap((g) => g.states).map((st) => `<button type="button" class="sheet-opt${st === p.state ? " current" : ""}" data-state="${slug}:${pid}:${st}" title="${esc(STATES[st].hint)}"${st === p.state ? ' aria-current="true"' : ""}>${esc(STATES[st].label)}</button>`).join("")}</div>
     </form>`;
 }
 
@@ -72,16 +70,15 @@ function eventSheet(c, i) {
   const w = evWhen(e).main;
   return `
     <form method="dialog" class="sheet-inner">
-      <p class="sheet-title">${esc(c.name)}<small>${esc(e.title)}${w ? `（${esc(w)}）` : ""}</small></p>
+      ${head(c.name, e.title, w)}
       <div class="sheet-acts">
         ${acts.join("")}
         ${e.done
           ? act(`data-undone="${key}"`, "未完了に戻す", "", true)
           : act(`data-done="${key}"`, isResult(e) ? "連絡が来た（済みにする）" : "済みにする", plain, !acts.length)}
         ${act(`data-modal="ev:${key}"`, e.date ? "予定を編集" : "日付を入れる・編集", e.date ? "日付・内容を直す、削除する" : "日付が決まったら入れる")}
-        ${onCompany ? "" : `<a class="sheet-act" href="#/c/${esc(c.slug)}${p ? `/${esc(p.id)}` : ""}"><b>企業のページを開く</b></a>`}
       </div>
-      <button class="btn wide" value="cancel" data-close-sheet>閉じる</button>
+      ${onCompany ? "" : `<div class="sheet-links"><a class="lg-btn" href="#/c/${esc(c.slug)}${p ? `/${esc(p.id)}` : ""}">${ICONS.next}<span>企業のページ</span></a>${loginButtons(c)}</div>`}
     </form>`;
 }
 

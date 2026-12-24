@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f2f3ef" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e8ecf1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131a24" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="就活ボード">
   <title>就活ボード</title>
@@ -15,7 +15,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/parts.css">
   <link rel="stylesheet" href="css/home.css">
@@ -30,33 +30,33 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#/home"><img src="icon.svg" alt="" width="22" height="22">就活ボード</a>
-    <a class="icon-btn" href="#/search" aria-label="検索" title="検索">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    </a>
-    <button id="reload" class="icon-btn" aria-label="最新の内容を読み込む" title="最新の内容を読み込む">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
-    </button>
-    <a class="icon-btn" href="#/settings" aria-label="設定" title="設定">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
-    </a>
+    <a class="brand" href="#/home"><img src="icon.svg" alt="" width="26" height="26"><span>就活ボード</span></a>
+    <nav class="tabs" aria-label="画面の切り替え">
+      <a href="#/home" data-tab="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>ホーム
+      </a>
+      <a href="#/companies" data-tab="companies">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6l7-2v16M11 9h8v11M7 8h1M7 12h1M7 16h1M14 13h2M14 16h2M3 20h18"/></svg>企業
+      </a>
+      <a href="#/docs" data-tab="docs">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>素材
+      </a>
+    </nav>
+    <div class="top-acts">
+      <a class="search-link" href="#/search" aria-label="検索">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>企業・予定・ESを探す</span>
+      </a>
+      <button id="reload" class="icon-btn" aria-label="最新の内容を読み込む" title="最新の内容を読み込む">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+      </button>
+      <a class="icon-btn" href="#/settings" aria-label="設定" title="設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </a>
+    </div>
   </header>
 
   <main id="view"></main>
 
-  <nav class="tabs" aria-label="画面の切り替え">
-    <a class="side-brand" href="#/home" aria-hidden="true" tabindex="-1"><img src="icon.svg" alt="" width="26" height="26">就活ボード</a>
-    <a href="#/home" data-tab="home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>ホーム
-    </a>
-    <a href="#/companies" data-tab="companies">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6l7-2v16M11 9h8v11M7 8h1M7 12h1M7 16h1M14 13h2M14 16h2M3 20h18"/></svg>企業
-    </a>
-    <a href="#/docs" data-tab="docs">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>素材
-    </a>
-  </nav>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

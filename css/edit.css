@@ -1,31 +1,17 @@
-/* 企業の編集・予定の追加 */
+/* 企業の編集・予定の追加・モーダルの中のフォーム */
 
-.pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-
-fieldset.pf, fieldset.ev {
-  margin: 0 0 12px;
-  padding: 6px 14px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--sheet);
-}
-fieldset.pf { border-top: 3px solid var(--ink); }
-fieldset.ev { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; border-left: 3px solid var(--shu); }
-fieldset.ev label { margin: 6px 0; }
-fieldset.ev .ev-title-in, fieldset.ev label:nth-of-type(1), fieldset.ev label:nth-of-type(2), fieldset.ev .ev-step { grid-column: 1 / -1; }
-fieldset.ev .ev-title-in { margin-top: 8px; font-weight: 700; }
-fieldset label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
-fieldset label.check input { width: 20px; height: 20px; min-height: 0; accent-color: var(--ink); }
-fieldset [data-remove-fs] { grid-column: 1 / -1; justify-self: end; margin-top: 6px; }
-.form-actions { margin-top: 24px; }
+.form-sheet, main fieldset { margin: 0 0 12px; padding: 4px 18px 8px; border: 0; border-radius: 12px; background: var(--surface); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+fieldset.ev { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+fieldset.ev > :is(.ev-title-in, .ev-step, label:nth-of-type(1), label:nth-of-type(2), [data-remove-fs]) { grid-column: 1 / -1; }
+fieldset.ev label { align-self: end; margin: 8px 0; }
+fieldset .ev-title-in { margin: 14px 0 6px; font-weight: 500; }
+fieldset [data-remove-fs] { justify-self: end; }
+fieldset.pf [data-remove-fs] { display: flex; margin: 4px 0 8px auto; }
+#addev { margin-top: 12px; }
+#edit > .form-sheet:first-child { margin-top: 16px; }
+.form-actions { margin-top: 18px; }
 /* 長いフォームでも保存がいつも押せるように、画面の下に留める */
-.save-bar {
-  position: sticky;
-  bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 8px);
-  z-index: 5;
-  margin-inline: -6px;
-  padding: 6px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(6px);
-}
+.save-bar { position: sticky; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom)); z-index: 5; padding: 8px 0; background: var(--bg); }
+.save-bar .btn { margin: 0; }

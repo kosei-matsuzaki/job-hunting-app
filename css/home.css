@@ -1,83 +1,50 @@
-/* ホーム: 期限が過ぎた予定（畳む）、日付が決まっていないこと、予定の一覧（日ごと）。右に月のカレンダー（calendar.css） */
+/* ホーム: 日ごとの予定の一覧・期限が過ぎた予定・日付が決まっていないこと。カレンダーは calendar.css */
 
-.home-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.home-head .page-title { flex: 1; min-width: max-content; }
+.dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
-.home-filter { margin: 4px 0 14px; }
+/* 1日ぶん: 狭い画面では日付を上に、広い画面では左に大きく */
+.ag-day { overflow: hidden; border-radius: 12px; background: var(--surface); }
+.ag-day + .ag-day, .overdue + .agenda-sec { margin-top: 10px; }
+.ag-date { display: flex; align-items: baseline; gap: 7px; padding: 10px 14px 0; font-weight: 500; }
+.ag-date b { font-size: 1.375rem; line-height: 1.2; }
+.ag-date span { color: var(--sub); font-size: 0.875rem; }
+.ag-date em { margin-left: auto; color: var(--sub); font-size: 0.8125rem; }
+.is-urgent .ag-date em { color: var(--hot); font-weight: 700; }
+.is-today .ag-date em { padding: 2px 10px; border-radius: 6px; background: var(--hot); color: var(--on-ink); }
 
-/* 期限が過ぎた予定: 1行に畳む。朱は締切の印なので、左の線だけに使う */
-.overdue { margin: 0 0 16px; border: 1px solid var(--rule); border-left: 4px solid var(--shu); border-radius: 0 8px 8px 0; background: var(--sheet); }
-.overdue > summary { display: flex; align-items: baseline; gap: 6px; padding: 11px 14px; font-size: 0.875rem; cursor: pointer; }
-.overdue > summary b { font-family: var(--num); font-size: 1.125rem; font-weight: 600; }
-.overdue-body { padding: 0 14px 14px; }
-.overdue-body .hint { margin: 0 0 4px; }
-.overdue-body .btn { margin-top: 10px; }
+.overdue { border-radius: 12px; background: var(--surface); }
+.overdue > summary { padding: 11px 16px; color: var(--sub); font-size: 0.875rem; }
+.overdue-body { padding: 0 16px 16px; }
+.overdue-body .ag-list { margin: 0 -14px 12px; }
+.overdue .ag-when span { color: var(--faint); }
 
-.home-sec { margin: 0 0 22px; }
-.home-sec > .sec { margin-top: 0; }
+.nodate-sec .sec { margin-top: 14px; }
+.nodate-sec .ag-list { overflow: hidden; border-radius: 12px; background: var(--surface); }
+.nd-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 10px; }
 
-/* 予定の一覧 */
-.ag-month { margin: 26px 0 0; padding-bottom: 4px; border-bottom: 2px solid var(--ink); font-family: var(--num); font-size: 1.375rem; font-weight: 600; }
-.ag-day { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 2px; font-size: 0.875rem; font-weight: 700; }
-.ag-day small { color: var(--muted); font-size: 0.75rem; font-weight: 500; }
-.ag-day.is-urgent span { color: var(--shu); }
-.ag-list { margin: 0; padding: 0; list-style: none; }
+/* 予定の追加: 狭い画面では右下に浮かせる */
+.fab { position: fixed; right: 16px; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 16px); z-index: 4; width: 56px; height: 56px; padding: 0; border-radius: 18px; box-shadow: 0 4px 14px rgb(15 22 33 / 0.3); }
+.fab span { display: none; }
+.fab svg { width: 26px; height: 26px; }
 
-/* 予定の1行: 左の線は段階の色。自分の番は実線、相手の番（結果の連絡）は破線 */
-.ag-row {
-  display: grid;
-  grid-template-columns: 3.2em minmax(0, 1fr) auto auto;
-  gap: 10px;
-  align-items: center;
-  padding: 9px 0 9px 10px;
-  border-bottom: 1px solid var(--rule);
-  border-left: 3px solid var(--st, var(--ink));
+@media (max-width: 759px) {
+  .home-head .seg-links { display: flex; order: 3; width: 100%; }
+  .home-head .chip { flex: 1; justify-content: center; padding: 3px 6px; }
 }
-.ag-row.is-result { border-left-style: dashed; }
-.ag-row.is-result .ag-title { color: var(--muted); }
-.ag-row.done { opacity: 0.55; }
-.ag-row.done .ag-title { text-decoration: line-through; }
-.ag-when { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; font-family: var(--num); font-variant-numeric: tabular-nums; }
-.ag-date { font-size: 0.9375rem; font-weight: 600; }
-.ag-time { font-size: 1rem; font-weight: 600; }
-.ag-time:empty { display: none; }
-.ag-kind { color: var(--muted); font-family: var(--font); font-size: 0.6875rem; font-weight: 700; }
-.ag-row.is-deadline:not(.done) .ag-kind { color: var(--shu); }
-.ag-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.ag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.ag-co { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 0.8125rem; font-weight: 700; text-decoration: none; }
-.ag-co:hover span { text-decoration: underline; }
-.ag-co .avatar { width: 20px; height: 20px; border-width: 1.5px; font-size: 0.5625rem; }
-.ag-route { color: var(--muted); font-size: 0.75rem; }
-.ag-title { font-size: 0.9375rem; line-height: 1.5; }
-.ag-sub { color: var(--muted); font-size: 0.75rem; }
-.ag-left { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
-.ag-row.is-urgent .ag-left, .ag-row.is-late .ag-left { color: var(--shu); font-weight: 700; }
 
-/* 日付が決まっていないこと: 左に何が決まっていないか（やること・未登録・結果待ち・募集） */
-.nd-row .ag-kind { color: var(--ink); }
-.nd-row:not(.is-task) .ag-kind { color: var(--muted); }
-.nd-row:not(.is-task):not(.is-result) .ag-title { color: var(--muted); }
-.nd-more > summary { padding: 10px 0 4px 13px; color: var(--muted); font-size: 0.8125rem; font-weight: 700; cursor: pointer; }
-
-/* 狭い画面: 1列。カレンダーは畳んでいちばん上に */
-.dash { display: flex; flex-direction: column; }
-.dash-main, .dash-side { display: contents; }
-.cal-card { order: -1; margin: 0 0 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
-.cal-card > summary { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
-.cal-card > summary svg { width: 18px; height: 18px; }
-.cal-card[open] { padding: 0 12px 12px; }
-.cal-card[open] > summary { margin: 0 -12px; }
+@media (min-width: 760px) {
+  .ag-day { display: grid; grid-template-columns: 116px minmax(0, 1fr); }
+  .ag-date { display: block; padding: 13px 0 12px 20px; }
+  .ag-date b { margin-right: 6px; font-size: 1.5rem; }
+  .ag-date em { display: block; width: max-content; margin: 2px 0 0; }
+  .fab { position: static; width: auto; height: 44px; padding: 6px 16px; border-radius: 9px; box-shadow: none; }
+  .fab span { display: inline; }
+  .fab svg { width: 18px; height: 18px; }
+}
 
 @media (min-width: 1024px) {
-  /* 広い画面: 予定を左、月のカレンダーと選んだ日を右 */
-  .dash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); gap: 0 36px; align-items: start; }
-  .dash-main, .dash-side { display: block; }
-  .dash-side { position: sticky; top: 12px; }
-  .cal-card, .cal-card[open] { margin: 0; padding: 4px 14px 14px; }
-  .cal-card > summary { display: none; }
+  .dash { grid-template-columns: minmax(0, 1fr) minmax(400px, 0.78fr); grid-template-rows: auto 1fr; gap: 0 24px; align-items: start; }
+  .dash-main { grid-row: 1 / 3; grid-column: 1; }
+  .dash-side { grid-column: 2; }
+  .nodate-sec { grid-column: 2; }
 }
-
-/* 段階のやること: メモなので、右にチェックだけ */
-.memo-check { display: grid; place-items: center; width: 34px; height: 34px; cursor: pointer; }
-.memo-check input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--ink); cursor: pointer; }

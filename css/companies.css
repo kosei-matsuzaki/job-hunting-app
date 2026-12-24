@@ -1,137 +1,61 @@
-/* 企業一覧 */
+/* 企業一覧: 志望度のタブ・絞り込み・カード（1社1枚） */
 
-.chips {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 10px calc(var(--gutter) * -1) 0;
-  padding: 2px var(--gutter) 6px;
-  scrollbar-width: none;
-}
-.chips::-webkit-scrollbar { display: none; }
-.chips button {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  min-height: 34px;
-  padding: 2px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--sheet);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-.chips button span { margin-left: 6px; color: var(--muted); font-family: var(--num); font-size: 0.875rem; }
-.chips button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.chips button[aria-pressed="true"] span { color: inherit; opacity: 0.7; }
+.ctabs { display: flex; gap: 22px; overflow-x: auto; margin: 0 calc(var(--gutter) * -1) 14px; padding: 0 var(--gutter); box-shadow: inset 0 -1px var(--edge); scrollbar-width: none; }
+.ctabs::-webkit-scrollbar { display: none; }
+.ctabs button { flex: none; min-height: 44px; padding: 0 1px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--sub); font: inherit; font-weight: 500; cursor: pointer; }
+.ctabs button span { margin-left: 5px; color: var(--faint); font-size: 0.875rem; }
+.ctabs button:hover { color: var(--ink); }
+.ctabs button[aria-selected="true"] { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+.filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.filter-bar .search-box { grid-column: 1 / -1; }
 
-.ctabs {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  margin: 0 0 12px;
-  border-bottom: 1px solid var(--rule);
-}
-.ctabs button {
-  padding: 10px 0 8px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.ctabs button span { margin-left: 5px; color: var(--faint); font-family: var(--num); font-size: 0.9375rem; font-weight: 500; }
-.ctabs button[aria-selected="true"] { border-bottom-color: var(--ink); color: var(--ink); }
-.ctabs button[aria-selected="true"] span { color: var(--ink); }
+.co-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.co-card { display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 12px; border-radius: 12px; background: var(--surface); }
+.co-row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 8px; color: inherit; text-decoration: none; }
+.co-name { min-width: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+.co-row:hover .co-name { text-decoration: underline; text-decoration-thickness: 1px; }
+.co-status { grid-column: 3; justify-self: end; color: var(--sub); font-size: 0.75rem; white-space: nowrap; }
+.co-status:is(.st-todo, .st-offer) { padding: 2px 8px; border-radius: 5px; background: var(--ink); color: var(--on-ink); font-weight: 700; }
+.co-status.st-offer { background: var(--gold); color: #17212f; }
+.co-meta { grid-column: 1 / -1; display: flex; gap: 12px; color: var(--faint); font-size: 0.8125rem; }
 
-.filter-bar { display: flex; gap: 8px; }
-.filter-bar .search-box { flex: 1; margin: 0; }
-.filter-bar select { flex: none; width: auto; }
-.tab-hint { margin: 10px 0 2px; font-size: 0.8125rem; }
-.sort-pick { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 2px 0 0; color: var(--muted); font-size: 0.8125rem; }
-.sort-pick select { width: auto; min-height: 34px; padding: 4px 10px; }
+.cp-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.cp-row { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink); font-size: 0.875rem; text-decoration: none; }
+.cp-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.cp-kind { flex: none; color: var(--faint); font-size: 0.75rem; }
+.cp-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-row:hover .cp-title { text-decoration: underline; text-underline-offset: 3px; }
+.cp-track { display: flex; align-items: center; gap: 10px; min-height: 26px; }
+.cp-step { min-width: 0; overflow: hidden; color: var(--st); font-size: 0.9375rem; text-overflow: ellipsis; white-space: nowrap; }
+.cp-open { flex: none; color: var(--ok); font-size: 0.75rem; font-weight: 700; }
+.cp-quiet { flex: none; color: var(--faint); font-size: 0.75rem; }
+.cp-when { display: flex; align-items: baseline; gap: 8px; min-width: 0; color: var(--sub); font-size: 0.8125rem; }
+.cp-when b { flex: none; color: var(--ink); }
+.cp-ev { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-when em { flex: none; margin-left: auto; }
+.cp-when.urgent :is(b, em) { color: var(--hot); font-weight: 700; }
+.cp-row:is(.st-skip, .st-declined, .st-rejected) .cp-title { color: var(--faint); }
 
-/* 企業のカード: 上に企業と状況、中に選考ルート、下にログインのボタン。
-   左の太い線は会社の状況（選考中は墨、内定は朱、要確認は破線、ほかは罫線の色） */
-.co-list { display: grid; gap: 12px; }
-.co-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-left: 4px solid var(--rule);
-  border-radius: 10px;
-  background: var(--sheet);
-}
-.co-card.st-todo { border-left-color: var(--ink); }
-.co-card.st-offer { border-left-color: var(--shu); }
-.co-card.st-check { border-left-style: dashed; border-left-color: var(--ink); }
-.co-card > .co-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 12px 14px 10px; border-bottom: 0; }
-.co-card > .co-row .co-status { align-self: start; margin: 2px 0 0; }
-.co-top { display: flex; align-items: baseline; gap: 4px; }
-.co-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; color: var(--muted); font-size: 0.75rem; }
-.co-ind { display: inline-flex; align-items: center; gap: 5px; }
-.co-card > .cp-list { margin: 0; padding: 8px 14px 10px; border-top: 1px dashed var(--rule); }
-.co-card > .co-check { margin: 0 14px 12px; }
-.co-card > .co-next { margin: 0; padding: 0 14px 12px; }
-.co-card > .co-login { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding: 6px 10px; border-top: 1px solid var(--rule); background: var(--paper); }
-.co-login .lg-btn { display: inline-flex; gap: 6px; text-decoration: none; width: auto; height: 34px; padding: 0 10px; font-size: 0.75rem; font-weight: 700; }
-.co-login .lg-btn svg { width: 17px; height: 17px; }
-/* 1行目に日付と残り日数、内容は折り返して下に */
-.co-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.co-next span { order: -2; flex: none; font-family: var(--num); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.co-next em { order: -1; flex: 1; font-style: normal; font-weight: 700; white-space: nowrap; }
-.co-salary { font-family: var(--num); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.open-dot { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: 0.75rem; font-weight: 700; }
-.open-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.co-next { display: flex; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--sub); font-size: 0.8125rem; }
+.co-next span { flex: 1; }
+.co-next b { color: var(--ink); }
+.co-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--sub); font-size: 0.8125rem; }
+.co-check.stale > span:first-child { color: var(--ink); font-weight: 700; }
+.co-check .cc-hint { flex-basis: 100%; order: 3; color: var(--faint); font-size: 0.75rem; }
+.co-check .btn { margin-left: auto; }
 
-/* 狭い画面: ルート名は2行まで見せる */
-@media (max-width: 520px) {
-  .co-item .cp-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 1.4; }
-  .co-item .cp-state { align-self: start; }
-}
+.co-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: auto; padding-top: 10px; }
+.co-login { display: flex; gap: 6px; }
+.lg-btn { min-height: 38px; padding: 4px 11px; border-color: var(--line); font-size: 0.8125rem; }
+.lg-btn svg { width: 17px; height: 17px; color: var(--sub); }
+.cp-more { color: var(--faint); font-size: 0.75rem; }
 
 @media (min-width: 760px) {
-  .co-controls { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0 24px; margin-bottom: 6px; }
-  .co-controls .ctabs { grid-template-columns: repeat(5, auto); gap: 20px; margin: 0; }
-  .co-controls .ctabs button { padding-inline: 2px; }
-  .co-controls .filter-bar { margin-bottom: 6px; }
-  .co-controls .chips { grid-column: 1 / -1; flex-wrap: wrap; overflow: visible; margin: 14px 0 0; padding: 0; }
+  .ctabs { margin-inline: 0; padding: 0; gap: 28px; }
+  .filter-bar { grid-template-columns: minmax(0, 1fr) 200px 180px; }
+  .filter-bar .search-box { grid-column: auto; }
+  .co-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* 行の状況のラベル（タブは志望度なので、選考の状況はここで見る） */
-.co-top { flex-wrap: wrap; row-gap: 2px; }
-.co-status { align-self: center; margin-left: 6px; padding: 0 6px; border: 1px solid var(--rule); border-radius: 3px; color: var(--muted); font-size: 0.6875rem; font-weight: 700; line-height: 1.6; white-space: nowrap; }
-.co-status.st-todo { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.co-status.st-offer { border-color: var(--shu); background: var(--shu); color: var(--sheet); }
-.co-status.st-check { border: 1px dashed var(--ink); color: var(--ink); }
-.co-status.st-ended, .co-status.st-none { border-color: transparent; color: var(--faint); }
-
-/* 志望の企業で選考がないとき: いつ確かめたかと「確認した」 */
-.co-check { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: -4px 0 12px; padding: 8px 10px; border: 1px dashed var(--rule); border-radius: 8px; color: var(--muted); font-size: 0.8125rem; }
-.co-check > span:first-child { color: var(--ink); font-weight: 700; }
-.co-check.stale { border-color: var(--ink); }
-.cc-hint { flex: 1 1 10em; font-size: 0.75rem; }
-.co-check .mini { margin-left: auto; gap: 4px; }
-.co-check .mini svg { width: 15px; height: 15px; }
-
-@media (max-width: 520px) {
-  .ctabs button { font-size: 0.8125rem; }
-  .ctabs button span { display: block; margin: 0; font-size: 0.875rem; line-height: 1.2; }
-}
-
-/* 見送りにした企業: 薄く */
-.co-item.is-dropped { opacity: 0.6; }
-.co-status.st-dropped { border-color: transparent; background: none; color: var(--faint); text-decoration: line-through; }
-@media (max-width: 480px) {
-  .ctabs button { font-size: 0.8125rem; }
-}
-
-@media (min-width: 760px) {
-  .co-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+@media (min-width: 1180px) {
+  .co-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

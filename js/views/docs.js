@@ -4,8 +4,8 @@ import { CANON_PATH, EXTRA_DOCS, STATE_RANK, TOPICS } from "../config.js";
 import { canonNodes, parseFrom } from "../canon.js";
 import { fmtDate } from "../dates.js";
 import { countChars, esc, inline, parseMarkdown, plain, renderMarkdown } from "../md.js";
-import { bySlug, companyState, nextEvent } from "../model.js";
-import { avatar, ICONS, statePill } from "../parts.js";
+import { bySlug, companyState } from "../model.js";
+import { ICONS, statePill } from "../parts.js";
 import { state } from "../store.js";
 
 export function docName(path) {
@@ -143,14 +143,14 @@ function kindChips(nodes, key, base) {
 function nodeCard(n, kids) {
   const sent = kids.filter((x) => x.state === "sent").length;
   return `<li><a class="kcard${n.open ? " is-open" : ""}" href="${canonLink(n.id)}">
-    <span class="kcard-top"><b class="canon-id">${esc(n.id)}</b><span class="kcard-kinds">${esc(n.kinds.join("・"))}</span></span>
-    <span class="kcard-name">${esc(n.name)}</span>
-    <span class="kcard-foot"><span>版 <b>${n.versions.length}</b></span><span>派生 <b>${kids.length}</b>${sent ? `<small>提出 ${sent}</small>` : ""}</span>${n.open ? '<span class="tag draft">未完成</span>' : ""}${n.unknown ? `<span class="kcard-unknown" title="まだ分からない事実">？${n.unknown}</span>` : ""}</span>
+    <b class="canon-id">${esc(n.id)}</b>
+    <span class="kcard-body"><span class="kcard-name">${esc(n.name)}</span><span class="kcard-kinds">${n.kinds.map((k) => `<span>${esc(k)}</span>`).join("")}${n.open ? '<span class="tag-draft">未完成</span>' : ""}</span></span>
+    <span class="kcard-foot"><span>版 <b>${n.versions.length}</b></span><span${sent ? ` title="うち提出 ${sent}"` : ""}>派生 <b>${kids.length}</b></span></span>
   </a></li>`;
 }
 
 export function viewDocs(query = new URLSearchParams()) {
-  let html = `<header class="page-head"><h1 class="page-title">素材</h1><p class="page-sub">ESの文章と事実は<b>正典</b>にまとめてあります。設問の種類で絞り込み、ノードから字数に合う版を選んで、各社のESに作り替えます。</p></header>`;
+  let html = `<header class="page-head"><h1 class="page-title">素材</h1></header>`;
   if (!state.docs) return html + `<p class="hint">読み込み中…</p>`;
   const key = TOPICS.some((t) => t.key === query.get("kind")) ? query.get("kind") : "";
   const nodes = canonNodes();
@@ -158,25 +158,24 @@ export function viewDocs(query = new URLSearchParams()) {
   const shown = key ? nodes.filter((n) => n.topics.includes(key)) : nodes;
   const t = TOPICS.find((x) => x.key === key);
 
-  html += `<h2 class="sec">正典<span class="count">${nodes.length}</span><a class="act" href="${canonLink()}">派生のグラフ</a></h2>
+  html += `<div class="docs-grid"><section class="docs-canon"><h2 class="sec">正典<span class="count">${nodes.length}</span><a class="act" href="${canonLink()}">派生のグラフ</a></h2>
+    <p class="hint">ESの文章と事実の元。字数の合う版を選んで、各社のESに作り替えます。</p>
     ${nodes.length ? kindChips(nodes, key, "#/docs") : ""}
     ${t ? `<p class="sec-hint hint">「${esc(t.name)}」の設問（${esc(t.ask)}）に使えるノード。</p>` : ""}
-    <ul class="kcards">${shown.map((n) => nodeCard(n, all.filter((x) => x.from.includes(n.id)))).join("") || `<li class="hint">${loadingNote() || (nodes.length ? "この種類のノードはまだありません。" : `<a href="${docLink(CANON_PATH)}">正典</a>がまだありません。`)}</li>`}</ul>`;
+    <ul class="kcards">${shown.map((n) => nodeCard(n, all.filter((x) => x.from.includes(n.id)))).join("") || `<li class="hint">${loadingNote() || (nodes.length ? "この種類のノードはまだありません。" : `<a href="${docLink(CANON_PATH)}">正典</a>がまだありません。`)}</li>`}</ul></section>`;
 
   // 企業ごと: 選考が進んでいる企業から。応募予定・選考中でノートがない企業には作るボタン
   const notes = notePaths()
     .map((path) => ({ path, c: noteCompany(path), doc: state.docCache.get(path) }))
     .sort((a, b) => coRank(a.path) - coRank(b.path) || docName(a.path).localeCompare(docName(b.path), "ja"));
-  html += `<h2 class="sec">企業ごとのノート<span class="count">${notes.length}</span></h2><ul class="notes">${notes
+  html += `<section class="docs-notes"><h2 class="sec">企業ごとのノート<span class="count">${notes.length}</span></h2><ul class="notes">${notes
     .map(({ path, c, doc }) => {
       const list = doc ? pieces(path, doc) : [];
       const sent = list.filter((x) => x.state === "sent").length;
-      const ev = c && nextEvent(c);
+      const s = c ? companyState(c) : "";
       return `<li><a class="note-row" href="${docLink(path)}">
-        ${c ? avatar(c) : '<span class="doc-icon" aria-hidden="true"></span>'}
-        <span class="note-main"><span class="note-name">${esc(docName(path))}</span>
-          <span class="note-meta">${c ? statePill(companyState(c)) : ""}${doc ? `<span>ES <b>${list.length}</b></span>` : ""}${sent ? `<span class="sent">提出 ${sent}</span>` : ""}</span></span>
-        ${ev ? `<span class="note-next"><b>${esc(fmtDate(ev.date))}</b><span>${esc(ev.title)}</span></span>` : ""}
+        <span class="note-name">${esc(docName(path))}</span>${s === "todo" || s === "offer" ? statePill(s) : ""}
+        <span class="note-meta">${list.length ? `ES <b>${list.length}</b>${sent ? `<span class="sent">提出 ${sent}</span>` : ""}` : doc ? "企業研究のみ" : ""}</span>
       </a></li>`;
     })
     .join("")}</ul>`;
@@ -186,20 +185,20 @@ export function viewDocs(query = new URLSearchParams()) {
   const order = (p) => (p === CANON_PATH ? 0 : p.endsWith("面接.md") ? 1 : p.endsWith("README.md") ? 3 : 2);
   const rest = [...profile].sort((a, b) => order(a) - order(b));
   html += `<h2 class="sec">そのほかの素材</h2><ul class="doc-list">${[...rest, ...EXTRA_DOCS.map((d) => d.path)]
-    .map((p) => `<li><a href="${docLink(p)}"><span class="doc-icon" aria-hidden="true"></span><span class="doc-name">${esc(p === CANON_PATH ? "正典（ファイル全体）" : docName(p))}</span></a></li>`)
-    .join("")}</ul>`;
+    .map((p) => `<li><a href="${docLink(p)}">${ICONS.doc}<span class="doc-name">${esc(p === CANON_PATH ? "正典（ファイル全体）" : docName(p))}</span></a></li>`)
+    .join("")}</ul></section></div>`;
   return html;
 }
 
 // 各社のESの1行（ノードのページの「派生した各社のES」）
 function pieceItem(x) {
   const c = noteCompany(x.path);
-  const src = c ? `${avatar(c, "sm")}<a href="${qLink(x)}">${esc(c.name)}</a>` : `<a href="${qLink(x)}">${esc(docName(x.path))}</a>`;
+  const src = c ? `<a href="${qLink(x)}">${esc(c.name)}</a>` : `<a href="${qLink(x)}">${esc(docName(x.path))}</a>`;
   const preview = x.text.replace(/\s+/g, " ").slice(0, 80);
   const sub = [x.route && esc(x.route), x.date && esc(fmtDate(x.date))].filter(Boolean).join(" ");
   return `<li class="piece is-${x.state}">
-    <div class="piece-top"><span class="piece-src">${src}${x.state === "sent" ? '<span class="sent">提出</span>' : `<span class="tag draft">${STATE_LABEL[x.state]}</span>`}${sub ? `<small>${sub}</small>` : ""}</span>
-      ${charCount(x.chars, x.max)}<button class="mini" data-copy="${esc(x.text)}">コピー</button></div>
+    <div class="piece-top"><span class="piece-src">${src}${x.state === "sent" ? '<span class="sent">提出</span>' : `<span class="tag-draft">${STATE_LABEL[x.state]}</span>`}${sub ? `<small>${sub}</small>` : ""}</span>
+      ${charCount(x.chars, x.max)}<button class="btn small copy" data-copy="${esc(x.text)}">${ICONS.copy}コピー</button></div>
     <details><summary><b class="piece-title">${esc(x.title)}</b><span class="piece-pre">${esc(preview)}</span></summary><div class="md">${x.html}</div></details>
     ${x.from.length > 1 ? `<p class="piece-eps">${x.from.map((k) => `<a class="from" href="${canonLink(k)}" title="正典のノード">元 ${esc(k)}</a>`).join("")}</p>` : ""}
   </li>`;
@@ -232,13 +231,13 @@ function edges(kids) {
 function kidItem(x) {
   const c = noteCompany(x.path);
   return `<li><a class="cg-kid is-${x.state}" href="${qLink(x)}" title="${esc(x.title)}">
-    <span class="cg-kid-top">${c ? avatar(c, "sm") : ""}<b>${esc(c ? c.name : docName(x.path))}</b><span class="cg-state">${STATE_LABEL[x.state]}${x.date ? ` ${esc(fmtDate(x.date))}` : ""}</span><span class="chars">${x.chars}${x.max ? `<small>／${x.max}</small>` : "字"}</span></span>
+    <span class="cg-kid-top"><b>${esc(c ? c.name : docName(x.path))}</b><span class="cg-state">${STATE_LABEL[x.state]}${x.date ? ` ${esc(fmtDate(x.date))}` : ""}</span><span class="chars">${x.chars}${x.max ? `<small>／${x.max}</small>` : "字"}</span></span>
     <span class="cg-kid-q">${esc(x.title)}</span></a></li>`;
 }
 
 function graphNode(n, total, more) {
   return `<a class="cg-node${n.open ? " is-open" : ""}" href="${canonLink(n.id)}">
-    <span class="cg-node-top"><b class="canon-id">${esc(n.id)}</b><span class="kcard-kinds">${esc(n.kinds.join("・"))}</span><span class="cg-node-n">${total}</span></span>
+    <span class="cg-node-top"><b class="canon-id">${esc(n.id)}</b><span class="kcard-kinds">${n.kinds.map((k) => `<span>${esc(k)}</span>`).join("")}</span><span class="cg-node-n">${total}</span></span>
     <span class="cg-node-name">${esc(n.name)}</span>
     <span class="cg-node-lens">${n.versions.map((v) => `${v.chars}`).join("・")}字</span>
     ${more ? `<span class="cg-node-more">ほか ${more} 件はノードのページに</span>` : ""}
@@ -277,7 +276,7 @@ function viewCanonGraph(query) {
 // 版の札。見出しに字数があれば、それと比べる
 function versionCard(v) {
   return `<article class="version canon-version">
-    <div class="version-top"><h3>${esc(v.head)}</h3>${charCount(v.chars, v.limit)}<button class="mini primary" data-copy="${esc(v.text)}">コピー</button></div>
+    <div class="version-top"><h3>${esc(v.head)}</h3>${charCount(v.chars, v.limit)}<button class="btn small copy" data-copy="${esc(v.text)}">${ICONS.copy}コピー</button></div>
     <div class="version-body">${renderMarkdown(v.body, { dir: "profile" })}</div>
     ${v.memo ? `<div class="version-memo md">${renderMarkdown(v.memo, { dir: "profile" })}</div>` : ""}
   </article>`;
@@ -291,9 +290,9 @@ function viewCanonNode(id) {
   const kids = derivedOf(id);
   const nodes = canonNodes();
   const i = nodes.indexOf(n);
-  const step = (m, label) => (m ? `<a class="mini" href="${canonLink(m.id)}" aria-label="${label}: ${esc(m.name)}">${label === "前のノード" ? "‹" : ""} ${esc(m.id)} ${label === "次のノード" ? "›" : ""}</a>` : "");
+  const step = (m, label) => (m ? `<a class="btn small" href="${canonLink(m.id)}" aria-label="${label}: ${esc(m.name)}">${label === "前のノード" ? "‹" : ""} ${esc(m.id)} ${label === "次のノード" ? "›" : ""}</a>` : "");
   let html = `<a class="back" href="${canonLink()}">正典と派生</a>
-    <header class="page-head"><p class="canon-head-id"><b class="canon-id">${esc(n.id)}</b>${n.open ? '<span class="tag draft">未完成（【】が残っている）</span>' : ""}<span class="canon-step">${step(nodes[i - 1], "前のノード")}${step(nodes[i + 1], "次のノード")}</span></p><h1 class="page-title">${esc(n.name)}</h1>
+    <header class="page-head"><p class="canon-head-id"><b class="canon-id">${esc(n.id)}</b>${n.open ? '<span class="tag-draft">未完成（【】が残っている）</span>' : ""}<span class="canon-step">${step(nodes[i - 1], "前のノード")}${step(nodes[i + 1], "次のノード")}</span></p><h1 class="page-title">${esc(n.name)}</h1>
       ${n.desc ? `<div class="page-sub md">${renderMarkdown(n.desc, { dir: "profile" })}</div>` : ""}
       <p class="theme-meta">${n.kinds.map((k) => {
         const tp = TOPICS.find((x) => x.name === k);
@@ -315,9 +314,9 @@ export const viewCanon = (id, query = new URLSearchParams()) => (id ? viewCanonN
 
 // ---------- 素材のファイル ----------
 
-// ESの設問のカード。閉じているときは設問と状態・字数だけで、開くと文章が出る
+// ESの設問のカード。閉じているときは設問と状態・字数とコピー、開くと文章が出る（欄がいくつもある設問のコピーは欄ごとに）
 function questionCard(q) {
-  const stamp = q.state === "sent" ? `<span class="sent">提出${q.date ? ` ${esc(fmtDate(q.date))}` : ""}</span>` : `<span class="tag draft">${STATE_LABEL[q.state]}</span>`;
+  const stamp = q.state === "sent" ? `<span class="sent">提出${q.date ? ` ${esc(fmtDate(q.date))}` : ""}</span>` : `<span class="tag-draft">${STATE_LABEL[q.state]}</span>`;
   const nodes = canonNodes();
   const from = q.from.map((k) => {
     const n = nodes.find((x) => x.id === k);
@@ -327,16 +326,17 @@ function questionCard(q) {
   const size = multi ? `<span class="chars">${q.fields.length}欄</span>` : q.chars ? charCount(q.chars, q.max) : q.html ? "" : '<span class="faint">文面なし</span>';
   return `<details class="es-card is-${q.state}" id="s-${q.k}" data-sec="${q.k}">
     <summary><span class="es-q">${inline(q.title)}</span>
-      <span class="es-top">${stamp}${q.kind ? `<span class="es-kind">${esc(q.kind)}</span>` : ""}${q.route ? `<span class="es-route">${esc(q.route)}</span>` : ""}<span class="es-size">${size}</span></span></summary>
+      <span class="es-top">${stamp}${q.kind ? `<span class="es-kind">${esc(q.kind)}</span>` : ""}${q.route ? `<span class="es-route">${esc(q.route)}</span>` : ""}<span class="es-size">${size}</span></span>
+      ${q.text && !multi ? `<button type="button" class="btn small copy" data-copy="${esc(q.text)}" aria-label="この設問の文章をコピー">${ICONS.copy}コピー</button>` : ""}</summary>
     <div class="es-open">
     ${multi
       ? `<ol class="es-fields">${q.fields.map((f) => `<li class="es-field">
           ${f.label ? `<p class="es-field-label">${inline(f.label)}</p>` : ""}
           <div class="es-field-text">${esc(f.text).replace(/\n/g, "<br>") || '<span class="faint">（空欄）</span>'}</div>
-          <div class="es-field-foot">${charCount(f.chars, f.max)}${f.text ? `<button class="mini" data-copy="${esc(f.text)}">コピー</button>` : ""}</div></li>`).join("")}</ol>`
+          <div class="es-field-foot">${charCount(f.chars, f.max)}${f.text ? `<button class="btn small copy" data-copy="${esc(f.text)}">${ICONS.copy}コピー</button>` : ""}</div></li>`).join("")}</ol>`
       : q.html ? `<div class="es-body md">${q.html}</div>` : ""}
     <div class="es-foot"><span class="es-from">${from || '<span class="faint">正典につないでいない</span>'}</span>
-      ${q.text ? `<button class="mini primary" data-copy="${esc(q.text)}">コピー</button>` : ""}</div>
+      </div>
     ${q.memo ? `<div class="es-memo md">${q.memo}</div>` : ""}
     </div>
   </details>`;
@@ -352,7 +352,7 @@ function secHead(s, dir, id) {
   if (countChars(text) >= MIN_CHARS || isAnswer) {
     return `<div class="sec-head"${attrs}><h${lv}>${inline(title, { dir })}</h${lv}>
       <span class="chars">${countChars(text)}字</span>
-      <button class="mini" data-copy="${esc(text)}">コピー</button></div>`;
+      <button class="btn small copy" data-copy="${esc(text)}">${ICONS.copy}コピー</button></div>`;
   }
   return `<div class="sec-head plain"${attrs}><h${lv}>${inline(title, { dir })}</h${lv}></div>`;
 }
@@ -367,18 +367,21 @@ function viewNote(path, doc, c) {
     ? `<nav class="note-tabs" aria-label="章">${chapters.map((s) => `<button data-jump="s-${s.k}">${esc(s.head.text)}${s.head.text === "ES" ? `<span>${qs.length}</span>` : ""}</button>`).join("")}</nav>`
     : "";
   let html = `<a class="back" href="#/docs">素材</a>
-    ${c ? `<a class="doc-co" href="#/c/${esc(c.slug)}">${avatar(c)}<span class="doc-co-name">${esc(c.name)}</span>${statePill(companyState(c))}<span class="doc-co-go">企業ページ</span></a>` : ""}
-    <div class="doc-head"><span class="doc-path">${esc(path)}${doc.offline ? "（端末の控え）" : ""}${qs.length ? `<span class="note-count">ES ${qs.length}${sent ? `・提出 ${sent}` : ""}</span>` : ""}</span></div>
+    <header class="page-head note-head"><h1 class="page-title">${esc(docName(path))}</h1>
+      ${qs.length ? `<span class="note-count">ES ${qs.length}問${sent ? `<span class="sent">提出 ${sent}</span>` : ""}</span>` : ""}
+      ${c ? `<a class="btn small doc-co" href="#/c/${esc(c.slug)}">企業ページ</a>` : ""}</header>
+    ${doc.offline ? '<p class="hint">端末の控えを表示しています。</p>' : ""}
     ${tabs}<article class="md note-body">`;
   let h2 = null;
   for (const s of secs) {
     if (!s.head) {
-      html += s.blocks.map((b) => b.html).join("");
+      // ファイルの題（企業の名前）は上の見出しと重なるので出さない
+      html += s.blocks.filter((b) => b.type !== "h").map((b) => b.html).join("");
       continue;
     }
     if (s.head.level === 2) {
       h2 = s.head.text;
-      const es = h2 === "ES" && qs.length ? '<button class="mini es-all" data-esall>すべて開く</button>' : "";
+      const es = h2 === "ES" && qs.length ? '<button class="btn small es-all" data-esall>すべて開く</button>' : "";
       html += `<div class="sec-head chapter" id="s-${s.k}" data-sec="${s.k}"><h3>${inline(s.head.text)}</h3>${es}</div>` + s.blocks.map((b) => b.html).join("");
       continue;
     }
@@ -403,13 +406,14 @@ export function viewDoc(path, doc) {
     : "";
   let html = `
     <a class="back" href="${path === CANON_PATH ? canonLink() : "#/docs"}">${path === CANON_PATH ? "正典と派生" : "素材"}</a>
-    <div class="doc-head"><span class="doc-path">${esc(path)}${doc.offline ? "（端末の控え）" : ""}</span></div>
+    <header class="page-head"><h1 class="page-title">${esc(docName(path))}</h1></header>
+    ${doc.offline ? '<p class="hint">端末の控えを表示しています。</p>' : ""}
     <div class="doc-layout${toc ? " has-toc" : ""}">
     ${toc}
     <article class="md">`;
   for (const s of secs) {
     if (s.head) html += secHead(s, dir, `s-${s.k}`);
-    html += s.blocks.map((b) => b.html).join("");
+    html += s.blocks.filter((b) => s.head || b.type !== "h").map((b) => b.html).join("");
   }
   return html + `</article></div>`;
 }

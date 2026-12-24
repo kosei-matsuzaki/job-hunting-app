@@ -16,12 +16,10 @@ export const cfg = {
 // 画面の一時的な状態（絞り込みなど）
 export const ui = {
   industry: store.get("jh.industry") || "",
-  kind: store.get("jh.kind") || "",
   ctab: store.get("jh.ctab") || "",
   sort: store.get("jh.sort") || "deadline",
   cq: "",
   q: "",
-  moreOpen: false, // ホームの「日付が決まっていないこと」の続きを開いているか（済みにして描き直しても閉じないように）
   calOpen: false, // 狭い画面で、ホームのカレンダーを開いているか
 };
 

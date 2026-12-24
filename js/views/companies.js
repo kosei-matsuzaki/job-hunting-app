@@ -1,10 +1,10 @@
 // 画面: 企業一覧
 
-import { CHECK_DAYS, COMPANY_TABS, ENDED, IND_CLASS, INDUSTRIES, SORTS } from "../config.js";
+import { CHECK_DAYS, COMPANY_TABS, ENDED, INDUSTRIES, SORTS } from "../config.js";
 import { daysUntil, fmtDate, remainText, urgency } from "../dates.js";
 import { esc } from "../md.js";
 import { byWhen, companyStatus, hasLogin, isDropped, isEnded, nextEvent, sinceChecked } from "../model.js";
-import { avatar, ICONS, loginButtons, progRow, sortPrograms, stars } from "../parts.js";
+import { ICONS, loginButtons, progRow, sortPrograms, stars } from "../parts.js";
 import { state, ui } from "../store.js";
 
 export function currentTab() {
@@ -36,7 +36,7 @@ export function checkLine(c) {
   const n = sinceChecked(c);
   const stale = n == null || n >= CHECK_DAYS;
   return `<p class="co-check${stale ? " stale" : ""}"><span>${n == null ? "まだ確認していない" : n === 0 ? "今日確認した" : `${n}日前に確認`}</span>
-    <span class="cc-hint">次の募集・早期選考の案内がないか</span><button class="mini" data-checked="${esc(c.slug)}">${ICONS.check}確認した</button></p>`;
+    <span class="cc-hint">次の募集・早期選考の案内がないか</span><button class="btn small" data-checked="${esc(c.slug)}">${ICONS.check}確認した</button></p>`;
 }
 
 export function companyRows() {
@@ -71,31 +71,26 @@ export function companyRows() {
     // どのルートにも属さない予定
     const loose = c.events.filter((e) => !e.program || !c.programs.some((p) => p.id === e.program));
     const nx = nextEvent({ events: loose });
-    // カード: 上に企業（名前・志望度・業界と初任給、右上に状況）、中に選考ルート、下にログインのボタン
+    // カード: 上に企業（名前・業界と初任給、右上に状況）、中に選考ルート、下にログインのボタン。
+    // 志望度はタブで分かれているので、名前で探しているときだけ★を出す
     const salary = c.salary ? `初任給 ¥${Number(c.salary).toLocaleString()}` : ui.sort === "salary" ? "初任給 不明" : "";
-    const meta = [c.industry ? `<span class="co-ind"><i class="ind-dot ${IND_CLASS[c.industry] || "other"}"></i>${esc(c.industry)}</span>` : "", salary ? `<span class="co-salary">${esc(salary)}</span>` : ""].join("");
     return `
       <li class="co-item co-card st-${companyStatus(c).k}${isDropped(c) ? " is-dropped" : ""}">
         <a class="co-row" href="#/c/${esc(c.slug)}">
-          ${avatar(c)}
-          <span class="co-body">
-            <span class="co-top"><span class="co-name">${esc(c.name)}</span>${stars(c)}</span>
-            ${meta ? `<span class="co-meta">${meta}</span>` : ""}
-          </span>
-          ${statusTag(c)}
+          <span class="co-name">${esc(c.name)}</span>${searching() ? stars(c) : ""}${statusTag(c)}
+          <span class="co-meta">${c.industry ? `<span class="co-ind">${esc(c.industry)}</span>` : ""}${salary ? `<span class="co-salary">${esc(salary)}</span>` : ""}</span>
         </a>
-        ${shown.length || hidden ? `<ul class="cp-list">${shown.map((p) => `<li>${progRow(c, p)}</li>`).join("")}${hidden ? `<li class="cp-more">ほかに終了 ${hidden}件</li>` : ""}</ul>` : ""}
+        ${shown.length ? `<ul class="cp-list">${shown.map((p) => `<li>${progRow(c, p)}</li>`).join("")}</ul>` : ""}
+        ${nx ? `<p class="co-next ${urgency(daysUntil(nx.date))}"><b>${esc(fmtDate(nx.date))}</b><span>${esc(nx.title)}</span><em>${esc(remainText(daysUntil(nx.date)))}</em></p>` : ""}
         ${checkLine(c)}
-        ${nx ? `<p class="co-next ${urgency(daysUntil(nx.date))}"><span>${esc(fmtDate(nx.date))}</span>${esc(nx.title)}<em>${esc(remainText(daysUntil(nx.date)))}</em></p>` : ""}
-        ${hasLogin(c) ? `<div class="co-login">${loginButtons(c, true)}</div>` : ""}
+        ${hasLogin(c) || hidden ? `<div class="co-foot">${hasLogin(c) ? `<div class="co-login">${loginButtons(c)}</div>` : ""}${hidden ? `<span class="cp-more">終了したルート ${hidden}</span>` : ""}</div>` : ""}
       </li>`;
   };
+  // ホームに出ないタブだけ、その旨を添える
   const hints = {
-    p3: "いちばん行きたい企業。選考がなくなっても、落ちても、ここに残ります。",
-    p2: "受けたい企業。ここと第一志望群の予定がホームに出ます。",
-    p1: "様子を見ている企業。予定はホームには出ません。",
-    p0: "志望度を決めていない企業。予定はホームには出ません。企業ページの★で志望度を付けると、上のタブに移ります。",
-    dropped: "見送りにした企業。ホームには出ません。企業ページの「見送りをやめる」で元のタブに戻ります。",
+    p1: "ここの企業の予定は、ホームには出ません。",
+    p0: "ここの企業の予定は、ホームには出ません。企業ページの★で志望度を付けると、上のタブに移ります。",
+    dropped: "ホームには出ません。企業ページの「見送りをやめる」で元のタブに戻ります。",
   };
   const empty = {
     p3: "第一志望群の企業はまだありません。企業ページの★を3つにすると、ここに出ます。",
@@ -105,7 +100,7 @@ export function companyRows() {
     dropped: "見送りにした企業はありません。見送る企業は、企業ページの基本情報（鉛筆）で「この企業は見送る」に印を付けると、ここに移ります。",
   };
   if (searching()) return items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">「${esc(ui.cq)}」に当てはまる企業はありません。</p>`;
-  return `<p class="hint tab-hint">${hints[tab]}</p>` + (items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">${empty[tab]}</p>`);
+  return (hints[tab] && items.length ? `<p class="hint tab-hint">${hints[tab]}</p>` : "") + (items.length ? `<ul class="co-list">${items.map(row).join("")}</ul>` : `<p class="empty">${empty[tab]}</p>`);
 }
 
 export function viewCompanies() {
@@ -115,21 +110,17 @@ export function viewCompanies() {
   const tab = currentTab();
   const pool = companyPool();
   return `
-    <header class="page-head row">
-      <h1 class="page-title">企業<span class="count">${state.companies.length}社</span></h1>
-      <a class="btn" href="#/new">${ICONS.plus}追加</a>
+    <header class="page-head home-head">
+      <h1 class="page-title">企業</h1>
+      <a class="btn" href="#/new">${ICONS.plus}企業を追加</a>
     </header>
-    <div class="co-controls">
     <div class="ctabs" role="tablist" aria-label="志望度">
       ${COMPANY_TABS.map((t) => `<button role="tab" data-ctab="${t.v}" aria-selected="${!searching() && t.v === tab}">${t.label}<span>${pool.filter(t.test).length}</span></button>`).join("")}
     </div>
     <div class="filter-bar">
-      <input id="cq" class="search-box" type="search" placeholder="企業名で探す" title="名前を入れると、タブに関係なくすべての企業から探します（ログイン情報もここから）" value="${esc(ui.cq)}" enterkeyhint="search">
+      <input id="cq" class="search-box" type="search" placeholder="企業名で探す（全部のタブから）" value="${esc(ui.cq)}" enterkeyhint="search" aria-label="企業名で探す">
+      <select id="co-ind" aria-label="業界"><option value="">すべての業界</option>${industries.map((i) => `<option value="${esc(i)}"${ui.industry === i ? " selected" : ""}>${esc(i)}（${counts[i]}）</option>`).join("")}</select>
       <select id="co-sort" aria-label="並び順">${SORTS.map((o) => `<option value="${o.v}"${o.v === ui.sort ? " selected" : ""}>${o.label}</option>`).join("")}</select>
-    </div>
-    <div class="chips" role="group" aria-label="業界">
-      ${["", ...industries].map((i) => `<button data-filter="${esc(i)}" aria-pressed="${ui.industry === i}">${i ? `<i class="ind-dot ${IND_CLASS[i] || "other"}"></i>${esc(i)}<span>${counts[i]}</span>` : "すべての業界"}</button>`).join("")}
-    </div>
     </div>
     <div id="co-results">${companyRows()}</div>`;
 }

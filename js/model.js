@@ -78,7 +78,7 @@ export const hasLogin = (c) => !!(c.mypage.url || c.mypage.id || c.mypage.passwo
 
 // 予定がルートのどの段階のものか（flow の番号。分からなければ -1）。
 // step を持っていればそれ。なければ題名から推す: 段階の名前（「・」などで区切った語）が題名の先のほうに出てくる段階。
-// それもなく「応募・エントリー・申込」の締切なら最初の段階。結果の連絡は段階に付けない（結果待ちの欄で出す）
+// それもなく「応募・エントリー・申込」の締切なら最初の段階（まだ最初の段階を過ぎていないときだけ）。結果の連絡は段階に付けない（結果待ちの欄で出す）
 const normText = (s) => String(s || "").toLowerCase().replace(/[\s（）()「」【】]/g, "");
 // ルートが1つだけなら、ルートを指定していない予定もそのルートのものとみなす
 export const routeOfEvent = (c, e) => programOf(c, e.program) || (!e.program && c.programs.length === 1 ? c.programs[0] : null);
@@ -96,13 +96,13 @@ export function stepOf(c, e) {
     }
   });
   if (best >= 0) return best;
-  if ((e.kind || "deadline") === "deadline" && /応募|エントリー|申込|申し込み/.test(e.title) && !/開始|解禁|オープン|公開/.test(e.title)) return 0;
+  if ((e.kind || "deadline") === "deadline" && /応募|エントリー|申込|申し込み/.test(e.title) && !/開始|解禁|オープン|公開/.test(e.title) && flowIndex(p) <= 0) return 0;
   return -1;
 }
 
 // 予定の段階（色分けと札）。段階に付いていればその名前、結果の連絡ならいまの段階。
 // どれでもなければ題名から種類だけ（説明会など）。k は色の鍵、name は札の文字（なければ札を出さない）
-const stageKey = (name) => STAGES.find((s) => s.re.test(name || ""))?.k || "other";
+export const stageKey = (name) => STAGES.find((s) => s.re.test(name || ""))?.k || "other";
 export function stageOf(c, e) {
   const p = routeOfEvent(c, e);
   const si = stepOf(c, e);
@@ -134,3 +134,16 @@ export const sinceChecked = (c) => {
   const d = c.checked || c.lastAction;
   return d ? -daysUntil(d) : null;
 };
+
+// 日付のない「やること」を添える予定: 同じルートのこれからの締切・日程のうち、同じ段階のもの（なければいちばん近いもの）。
+// 見つからなければ null（ホームの「日付が決まっていないこと」に出す）
+export function hostOfTask(c, task) {
+  const p = routeOfEvent(c, task);
+  if (!p) return null;
+  const ahead = c.events
+    .map((e, i) => ({ ...e, i }))
+    .filter((e) => !e.done && !isUndated(e) && !isResult(e) && daysUntil(e.date) >= 0 && routeOfEvent(c, e)?.id === p.id)
+    .sort(byWhen);
+  const step = stepOf(c, task);
+  return (step >= 0 && ahead.find((e) => stepOf(c, e) === step)) || ahead[0] || null;
+}

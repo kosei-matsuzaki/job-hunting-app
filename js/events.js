@@ -82,22 +82,6 @@ document.addEventListener("click", async (ev) => {
     if (ok) undoable(`志望度を「${PRIORITY_LABEL[v] || "未設定"}」にしました`, () => commit(() => { const x = bySlug(slug); if (x) x.priority = old; }, `${c.name}: 志望度を戻す`), ok);
     return;
   }
-  if (t.dataset.filter !== undefined) {
-    ui.industry = t.dataset.filter;
-    store.set("jh.industry", ui.industry);
-    return render();
-  }
-  if (t.dataset.kind !== undefined && t.closest(".seg")) {
-    ui.kind = t.dataset.kind;
-    store.set("jh.kind", ui.kind);
-    return render();
-  }
-  if (t.dataset.reveal !== undefined) {
-    const shown = t.textContent !== "••••••";
-    t.textContent = shown ? "••••••" : t.dataset.reveal;
-    t.classList.toggle("shown", !shown);
-    return;
-  }
   if (t.matches("[data-add-ev], [data-add-prog], [data-remove-fs]")) t.closest("form")?.setAttribute("data-dirty", "");
   if (t.hasAttribute("data-add-ev")) {
     // 選考ルートはフォームにいま並んでいるもの（追加したばかりで未保存のルートも選べるように）
@@ -175,17 +159,8 @@ window.addEventListener("beforeunload", (ev) => {
   if (isDirty()) ev.preventDefault();
 });
 
-// ホームの件数から、そのタブを開いた企業一覧へ
-document.addEventListener("click", (ev) => {
-  const a = ev.target.closest("[data-goto-tab]");
-  if (!a) return;
-  ui.ctab = a.dataset.gotoTab;
-  store.set("jh.ctab", ui.ctab);
-}, true);
-
 // ホームの畳む欄の開閉を覚える（済みにして描き直しても閉じないように。toggle は泡立たないので捕捉で受ける）
 document.addEventListener("toggle", (ev) => {
-  if (ev.target.matches?.("details.nd-more")) ui.moreOpen = ev.target.open;
   if (ev.target.matches?.("#cal-card") && !matchMedia("(min-width: 1024px)").matches) ui.calOpen = ev.target.open;
 }, true);
 
@@ -356,6 +331,6 @@ window.addEventListener("hashchange", () => {
   const back = !!history.state?.place; // 戻る・進むで来た画面は、render が読んでいた場所に戻す
   render();
   if (back) return;
-  if (inPage) document.querySelector(".prog-list .is-open")?.scrollIntoView({ block: "nearest" });
+  if (inPage) document.querySelector(".prog-list")?.scrollIntoView({ block: "nearest" });
   else window.scrollTo(0, 0);
 });

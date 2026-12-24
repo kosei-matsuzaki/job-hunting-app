@@ -66,7 +66,7 @@ export function renderChrome() {
   const [name, , sub] = route().parts;
   const tab = { c: "companies", new: "companies", doc: "docs", add: "home", calendar: "home", schedule: "home" }[name] || name;
   document.querySelectorAll(".tabs a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.tab === tab));
-  document.querySelectorAll(".top a.icon-btn").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${name}`));
+  document.querySelectorAll(".top-acts a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${name}`));
   // 画面ごとに幅を変える（フォームや文章は読みやすい幅、一覧やダッシュボードは広く）
   $view().dataset.view = sub === "edit" && name !== "docs" ? "form" : { new: "form", add: "form", settings: "form", search: "form" }[name] || name || "home";
   document.getElementById("reload").classList.toggle("spinning", state.loading);
@@ -158,6 +158,11 @@ function afterRender(name, sub, arg) {
       ui.sort = ev.target.value;
       store.set("jh.sort", ui.sort);
       document.getElementById("co-results").innerHTML = companyRows();
+    });
+    document.getElementById("co-ind").addEventListener("change", (ev) => {
+      ui.industry = ev.target.value;
+      store.set("jh.industry", ui.industry);
+      render();
     });
     const box = document.getElementById("cq");
     box.addEventListener("input", () => {

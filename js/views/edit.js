@@ -20,7 +20,7 @@ export function programFieldset(p = {}) {
       <label>選考プロセスの説明<textarea name="process" rows="3">${esc(p.process || "")}</textarea></label>
       <label>募集ページURL<input type="url" name="url" value="${esc(p.url || "")}" autocapitalize="off"></label>
       <label>エントリーURL<input type="url" name="entryUrl" value="${esc(p.entryUrl || "")}" autocapitalize="off"></label>
-      <button type="button" class="mini danger" data-remove-fs>この選考ルートを削除</button>
+      <button type="button" class="btn small danger" data-remove-fs>この選考ルートを削除</button>
     </fieldset>`;
 }
 
@@ -45,7 +45,7 @@ export function eventFieldset(e = {}, programs = [], removable = true) {
       <label>開始時刻<input type="time" name="startTime" value="${esc(e.startTime || "")}"></label>
       <label class="check"><input type="checkbox" name="tentative"${e.tentative ? " checked" : ""}>日付は目安</label>
       <label class="check"><input type="checkbox" name="done"${e.done ? " checked" : ""}>済み</label>
-      ${removable ? `<button type="button" class="mini danger" data-remove-fs>この予定を削除</button>` : ""}
+      ${removable ? `<button type="button" class="btn small danger" data-remove-fs>この予定を削除</button>` : ""}
     </fieldset>`;
 }
 
@@ -159,8 +159,8 @@ export function viewAddEvent(date, slug, pid) {
     <h1 class="page-title">予定を追加</h1>
     <form id="addev"${c ? ' data-from="company"' : ""}>
       <label>企業<select name="company" required><option value="">選んでください</option>${options}</select></label>
-      ${eventFieldset({ date: date || "", program: pid || "" }, c?.programs || [], false)}
-      <button class="btn primary wide" type="submit">追加する</button>
       <p class="hint">ここにない企業は、先に「企業」タブで追加してください。</p>
+      ${eventFieldset({ date: date || "", program: pid || "" }, c?.programs || [], false)}
+      <div class="form-actions save-bar"><button class="btn primary wide" type="submit">追加する</button></div>
     </form>`;
 }

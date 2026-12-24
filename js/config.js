@@ -68,13 +68,9 @@ export const KINDS = ["本選考", "インターン", "早期選考", "説明会
 // 一覧で使う短い名前
 export const KIND_SHORT = { 本選考: "本選考", インターン: "インターン", 早期選考: "早期", "説明会・イベント": "説明会" };
 
-export const KIND_CLASS = { 本選考: "main", インターン: "intern", 早期選考: "early", "説明会・イベント": "info" };
-
 export const OPEN_STATUSES = ["受付中", "受付前", "終了", "不明"];
 
 export const INDUSTRIES = ["ゲーム", "IT・Web", "AI・R&D", "SIer・通信", "コンサル", "メーカー", "商社", "金融"];
-
-export const IND_CLASS = { ゲーム: "game", "IT・Web": "web", "AI・R&D": "ai", "SIer・通信": "sier", コンサル: "consult", メーカー: "maker", 商社: "trade", 金融: "finance" };
 
 export const SORTS = [
   { v: "deadline", label: "締切が近い順" },
@@ -95,15 +91,15 @@ export const EVENT_KINDS = [
   { v: "result", label: "結果の連絡（この日までに来る予定）" },
 ];
 
-// 選考の段階の色分け（予定の札・カレンダー）。段階の名前（分からなければ予定の題名）に、上から順に当てる。
-// 朱は締切と内定の印なので、段階の色には使わない（内定だけ朱）
+// 選考の段階の色分け（予定の札・カレンダー・進み具合の線）。段階の名前（分からなければ予定の題名）に、上から順に当てる。
+// 色そのものは css/base.css の --st-*。赤は締切が近いことにだけ使うので、段階の色には使わない
 export const STAGES = [
   { k: "offer", label: "内定", re: /内定|内々定/ },
   { k: "final", label: "最終面接", re: /最終|役員/ },
   { k: "test", label: "テスト", re: /テスト|適性|SPI|試験|筆記|コーディング|検査/ },
   { k: "iv", label: "面接", re: /面接|面談|GD|グループディスカッション|インタビュー/ },
   { k: "doc", label: "ES・書類", re: /ES|書類|履歴書|課題|作品|提出/ },
-  { k: "entry", label: "応募・登録", re: /エントリー|応募|申込|申し込み|登録|予約|アンケート|職種選択|基本情報|抽選/ },
+  { k: "entry", label: "応募・登録", re: /エントリー|応募|申込|申し込み|登録|予約|アンケート|職種選択|基本情報|抽選|本選考|ターム/ },
   { k: "event", label: "説明会・参加", re: /説明会|セミナー|インターン|参加|1day|ハッカソン|イベント|仕事紹介|座談会/i },
 ];
 

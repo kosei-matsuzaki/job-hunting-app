@@ -7,6 +7,7 @@ import { commit, newId } from "../data.js";
 import { addDays, fmtDate, isoOf, isoToday, today } from "../dates.js";
 import { esc } from "../md.js";
 import { bySlug, programOf, resultEvent } from "../model.js";
+import { ICONS } from "../parts.js";
 import { render } from "../render.js";
 import { toast } from "../toast.js";
 import { eventFieldset, programFieldset, readEvent } from "./edit.js";
@@ -30,7 +31,7 @@ export const closeModal = () => document.getElementById("modal")?.close();
 const shell = (title, sub, body, { submit = "保存する", extra = "" } = {}) => `
   <div class="sheet-inner">
     <div class="modal-head"><p class="sheet-title">${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</p>
-      <button type="button" class="modal-x" data-close-modal aria-label="閉じる">×</button></div>
+      <button type="button" class="modal-x" data-close-modal aria-label="閉じる">${ICONS.close}</button></div>
     ${body.replace("</form>", `<div class="modal-actions"><button type="button" class="btn" data-close-modal>やめる</button><button class="btn primary" type="submit">${submit}</button></div>${extra}</form>`)}
   </div>`;
 
@@ -63,7 +64,7 @@ const builders = {
   prog(c, pid) {
     const p = programOf(c, pid);
     const fs = programFieldset(p || { id: newId(), kind: "インターン", title: "" })
-      .replace(/<button type="button" class="mini danger" data-remove-fs>[^<]*<\/button>/, "");
+      .replace(/<button type="button" class="btn small danger" data-remove-fs>[^<]*<\/button>/, "");
     return shell(p ? "選考ルートを編集" : "選考ルートを追加", c.name, `<form data-m="prog" data-slug="${esc(c.slug)}" data-pid="${esc(p?.id || "")}">${fs}</form>`,
       { submit: p ? "保存する" : "追加する", extra: p && c.programs.length > 1 ? `<button type="button" class="btn danger wide modal-del" data-del-prog="${esc(c.slug)}:${esc(p.id)}">この選考ルートを削除</button>` : "" });
   },
@@ -89,7 +90,7 @@ const builders = {
     return shell("結果の連絡日", `${c.name}　${p.step || p.title || ""}`, `<form class="result-form-m" data-result="${esc(c.slug)}:${esc(pid)}">
       <p class="hint">案内に「○日までに連絡」とあれば、その日を入れてください。カレンダーに出ます。分からなければ目安で。</p>
       <div class="rb-quick">${[[7, "1週間後"], [14, "2週間後"], [30, "1か月後"]]
-        .map(([d, l]) => `<button type="button" class="mini" data-result-in="${esc(c.slug)}:${esc(pid)}:${d}">${l}<small>${esc(fmtDate(isoOf(addDays(today(), d))))}</small></button>`)
+        .map(([d, l]) => `<button type="button" class="btn small" data-result-in="${esc(c.slug)}:${esc(pid)}:${d}">${l}<small>${esc(fmtDate(isoOf(addDays(today(), d))))}</small></button>`)
         .join("")}</div>
       <label>予定日<input type="date" name="date" required min="${isoOf(addDays(today(), -30))}" value="${esc(r?.date || "")}"></label>
     </form>`);
