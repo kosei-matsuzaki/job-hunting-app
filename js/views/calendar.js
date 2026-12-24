@@ -3,7 +3,7 @@
 import { STAGES, WD } from "../config.js";
 import { addDays, dayLabel, fmtDate, isoOf, isoToday, parseDate } from "../dates.js";
 import { esc } from "../md.js";
-import { allEvents, byWhen, isEnded, isResult, stageOf } from "../model.js";
+import { allEvents, byWhen, isResult, onHome, stageOf } from "../model.js";
 import { ICONS } from "../parts.js";
 import { agendaRow, homeHref } from "./agenda.js";
 
@@ -19,7 +19,7 @@ export function monthCard(sel, f = "") {
   const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
   const start = addDays(first, -first.getDay());
   const byDate = new Map();
-  for (const e of allEvents().filter((x) => x.date && !isEnded(x.c))) {
+  for (const e of allEvents().filter((x) => x.date && onHome(x.c))) {
     if (!byDate.has(e.date)) byDate.set(e.date, []);
     byDate.get(e.date).push(e);
   }

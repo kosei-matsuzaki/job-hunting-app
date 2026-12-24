@@ -5,7 +5,7 @@ import { DEFAULT_FLOW, PRIORITY_LABEL } from "./config.js";
 import { commit, DOC_KEY, idle, loadCompanies, loadDocList, newId, normalize } from "./data.js";
 import { addDays, isoOf, isoToday, today } from "./dates.js";
 import { esc } from "./md.js";
-import { bySlug, programOf } from "./model.js";
+import { bySlug, onHome, programOf } from "./model.js";
 import { $view, isDirty, render, renderChrome } from "./render.js";
 import { cfg, state, store, ui } from "./store.js";
 import { copy, takeToastAction, toast } from "./toast.js";
@@ -333,7 +333,8 @@ async function onSubmit(form) {
       if (x && !x.events.some((y) => y.title === e.title && y.date === e.date)) x.events = [...x.events, { ...e }];
     }, `${c.name}: 予定「${e.title}」を追加`, { keepView: true });
     // 企業ページから来たら企業ページへ、ホームから来たらその日を選んだホームへ戻る
-    if (saved) location.hash = form.dataset.from === "company" ? `#/c/${slug}` : homeHref({ d: e.date });
+    // ホームに出ない企業（様子見・未設定など）の予定は、入れた予定が見える企業ページへ
+    if (saved) location.hash = form.dataset.from === "company" || !onHome(bySlug(slug)) ? `#/c/${slug}` : homeHref({ d: e.date });
     button.disabled = false;
     return;
   }

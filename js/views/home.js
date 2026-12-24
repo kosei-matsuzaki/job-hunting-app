@@ -1,10 +1,10 @@
 // 画面: ホーム。左に、期限が過ぎた予定（1行に畳む）・日付が決まっていないこと・これからの予定（今日から先を日ごとに全部）。
-// 右に月のカレンダーと選んだ日の予定（狭い画面では上に畳む）
+// 出すのは志望度が「受けたい」以上の企業だけ（model.js の onHome）。右に月のカレンダーと選んだ日の予定（狭い画面では上に畳む）
 
 import { ENDED, KIND_SHORT, PAST_DAYS, WD } from "../config.js";
 import { dayLabel, daysUntil, remainText, today, urgency } from "../dates.js";
 import { esc } from "../md.js";
-import { byWhen, companyStatus, flowIndex, isEnded, isResult, isUndated, isWaiting, liveEvents, nextEvent, pendingResult, resultEvent, routeOfEvent, sinceChecked, stageOf } from "../model.js";
+import { byWhen, companyStatus, flowIndex, isResult, isUndated, isWaiting, isWanted, liveEvents, nextEvent, onHome, pendingResult, resultEvent, routeOfEvent, sinceChecked, stageOf } from "../model.js";
 import { avatar, ICONS } from "../parts.js";
 import { state, ui } from "../store.js";
 import { agendaRow, homeHref, memoCheck, stageTag } from "./agenda.js";
@@ -32,7 +32,7 @@ function noDateItems(f) {
   const live = liveEvents();
   // 段階に付いた「やること」（日付のない予定）。見送り・辞退・不合格のルートのものは出さない
   const tasks = live.filter((e) => isUndated(e) && !ENDED.has(routeOfEvent(e.c, e)?.state));
-  const routes = state.companies.filter((c) => !isEnded(c)).flatMap((c) => c.programs.filter((p) => p.state === "todo").map((p) => ({ c, p })));
+  const routes = state.companies.filter(onHome).flatMap((c) => c.programs.filter((p) => p.state === "todo").map((p) => ({ c, p })));
   const hasTask = (c, p) => tasks.some((e) => e.c === c && routeOfEvent(c, e)?.id === p.id);
   const items = [];
   if (f !== "wait") {
@@ -54,9 +54,9 @@ function noDateItems(f) {
     }
   }
   if (f !== "wait") {
-    // 志望度のある企業で、選考も予定もない: 次の募集・早期選考の案内を確かめる
+    // 受けたい以上の企業で、選考も予定もない: 次の募集・早期選考の案内を確かめる
     const checks = state.companies
-      .filter((c) => companyStatus(c).k === "check")
+      .filter((c) => isWanted(c) && companyStatus(c).k === "check")
       .sort((a, b) => (sinceChecked(b) ?? 9999) - (sinceChecked(a) ?? 9999) || (b.priority || 0) - (a.priority || 0));
     for (const c of checks) {
       const n = sinceChecked(c);
@@ -71,7 +71,7 @@ export function viewHome(query = new URLSearchParams()) {
   const t = today();
   const f = FILTERS[query.get("f")] ? query.get("f") : "";
   const d = query.get("d") || "";
-  // 終了した企業（見送り・辞退・不合格）の予定は出さない
+  // 様子見・志望度が未設定の企業と、終了した企業（見送り・辞退・不合格）の予定は出さない
   const live = liveEvents().filter((e) => e.date);
   const ahead = live.filter((e) => daysUntil(e.date) >= 0).sort(byWhen);
   const mineAhead = ahead.filter((e) => !isResult(e));

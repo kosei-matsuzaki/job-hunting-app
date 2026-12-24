@@ -86,6 +86,9 @@ export const DEFAULT_FLOW = ["ES", "Webテスト", "一次面接", "最終面接
 
 export const PRIORITY_LABEL = { 3: "第一志望群", 2: "受けたい", 1: "様子見" };
 
+// ホームに予定を出す志望度の下限（受けたい以上）
+export const HOME_PRIORITY = 2;
+
 export const EVENT_KINDS = [
   { v: "deadline", label: "締切（ES・Webテスト・エントリーなど）" },
   { v: "event", label: "日程（面接・説明会・インターン当日など）" },

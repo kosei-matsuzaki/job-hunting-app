@@ -1,6 +1,6 @@
 // 企業・選考ルートの問い合わせ
 
-import { ENDED, STAGES, STATE_RANK } from "./config.js";
+import { ENDED, HOME_PRIORITY, STAGES, STATE_RANK } from "./config.js";
 import { daysUntil } from "./dates.js";
 import { state } from "./store.js";
 
@@ -21,6 +21,11 @@ export const isDropped = (c) => !!c.dropped;
 // 終わった企業: 企業として見送ったか、どのルートも見送り・辞退・不合格。予定はホーム・カレンダーに出さない
 export const isEnded = (c) => isDropped(c) || ENDED.has(companyState(c));
 
+// ホーム（一覧・カレンダー）に出す企業: 志望度が「受けたい」以上。様子見・未設定の予定は企業一覧と企業ページで見る
+export const isWanted = (c) => (c.priority || 0) >= HOME_PRIORITY;
+
+export const onHome = (c) => isWanted(c) && !isEnded(c);
+
 // 日付のない予定（やること）は、日付のあるものより後に
 const evKey = (e) => (e.date || "9999-12-31") + (e.time || "99:99");
 
@@ -33,7 +38,7 @@ export function allEvents() {
   return state.companies.flatMap((c) => c.events.map((e, i) => ({ ...e, c, i, p: programOf(c, e.program) })));
 }
 
-export const liveEvents = () => allEvents().filter((e) => !e.done && !isEnded(e.c));
+export const liveEvents = () => allEvents().filter((e) => !e.done && onHome(e.c));
 
 // 結果の連絡の予定（相手の番なので、自分の次の予定には数えない）
 export const isResult = (e) => e.kind === "result";
