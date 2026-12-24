@@ -352,7 +352,9 @@ window.addEventListener("hashchange", () => {
   const b = same(location.hash);
   const inPage = a && b && a[1] === b[1] && a[2] !== "edit" && b[2] !== "edit";
   lastHash = location.hash;
+  const back = !!history.state?.place; // 戻る・進むで来た画面は、render が読んでいた場所に戻す
   render();
+  if (back) return;
   if (inPage) document.querySelector(".prog-list .is-open")?.scrollIntoView({ block: "nearest" });
   else window.scrollTo(0, 0);
 });

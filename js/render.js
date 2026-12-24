@@ -24,6 +24,39 @@ export function applyCss(root) {
   root.querySelectorAll("[data-css]").forEach((el) => (el.style.cssText = el.dataset.css));
 }
 
+// 読んでいた場所。描き直しても、戻る・進むで戻っても、ブラウザがタブを読み直しても、同じ所から読めるようにする。
+// 履歴の1つ1つ（history.state）に残すので、リンクから新しく開いたときは一番上から始まる
+history.scrollRestoration = "manual";
+let drawn = null; // 描き終えた画面の URL（描いている途中は null）
+const readable = () => ["doc", "docs"].includes(route().parts[0]);
+const placeNow = () => ({
+  y: window.scrollY,
+  // 開いていた設問など。素材の画面だけ（ほかの画面は、並びが変わると別の欄が開いてしまう）
+  open: readable() ? [...$view().querySelectorAll("details")].map((d) => d.open) : null,
+});
+
+function restorePlace(place) {
+  if (place.open) {
+    const all = [...$view().querySelectorAll("details")];
+    if (all.length === place.open.length) all.forEach((d, i) => (d.open = place.open[i]));
+    const cards = [...document.querySelectorAll("details.es-card")];
+    const button = document.querySelector("[data-esall]");
+    if (button && cards.every((d) => d.open)) button.textContent = "すべて閉じる";
+  }
+  window.scrollTo(0, place.y);
+}
+
+export function savePlace() {
+  if (drawn === location.hash) history.replaceState({ ...history.state, place: placeNow() }, "");
+}
+let saveTimer = 0;
+const savePlaceSoon = () => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(savePlace, 150);
+};
+window.addEventListener("scroll", savePlaceSoon, { passive: true });
+document.addEventListener("toggle", savePlaceSoon, true);
+
 export function route() {
   const [path, query = ""] = location.hash.replace(/^#\/?/, "").split("?");
   return { parts: (path || "home").split("/").map(decodeURIComponent), query: new URLSearchParams(query) };
@@ -57,6 +90,10 @@ export async function render() {
   }
   const { parts, query } = route();
   const [name, arg, sub] = parts;
+  const hash = location.hash;
+  const again = drawn === hash; // 同じ画面の描き直し
+  const back = again ? null : history.state?.place; // 前に開いていた画面に戻ってきた
+  if (!again) drawn = null;
   let html;
   try {
     // 以前の予定のタブ（#/calendar/<日>）は、その日を選んだホームに
@@ -71,7 +108,7 @@ export async function render() {
     else if (name === "search") html = viewSearch();
     else if (name === "settings") html = viewSettings();
     else if (name === "doc") {
-      view.innerHTML = `<p class="hint loading">読み込み中…</p>`;
+      if (!state.docCache.has(arg)) view.innerHTML = `<p class="hint loading">読み込み中…</p>`;
       const doc = await getDoc(arg);
       if (route().parts[1] !== arg) return; // 読み込み中に別の画面へ移動した
       html = viewDoc(arg, doc);
@@ -84,9 +121,12 @@ export async function render() {
       ? `<p class="offline">電波がないため、前回読み込んだ内容を表示しています。変更は保存できません。</p>`
       : `<p class="error">${esc(state.error)}</p>`) + html;
   }
+  const place = again ? placeNow() : back;
   view.innerHTML = html;
   applyCss(view);
   afterRender(name, sub, arg);
+  if (place) restorePlace(place);
+  if (location.hash === hash) drawn = hash;
 }
 
 function afterRender(name, sub, arg) {

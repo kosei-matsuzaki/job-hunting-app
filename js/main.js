@@ -17,10 +17,8 @@ document.addEventListener("visibilitychange", async () => {
   const { parts, query } = route();
   if (["new", "add"].includes(parts[0]) || parts.includes("edit") || query.has("edit") || query.has("new")) return;
   if (isDirty() || saving()) return;
-  const y = window.scrollY;
   await loadCompanies();
   render();
-  window.scrollTo(0, y);
 });
 
 window.addEventListener("online", async () => {
