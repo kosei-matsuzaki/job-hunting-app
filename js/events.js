@@ -317,6 +317,26 @@ async function onSubmit(form) {
 
 // 戻るボタンなどで移るときも、書きかけがあれば確かめる（やめたら元の画面のまま）
 let lastHash = location.hash;
+// 正典と派生のグラフ: 触れているノードかESと、そこにつながる線・相手だけを濃く残す（指で触る画面では、押すとそのページへ移るので使わない）
+function traceGraph(target) {
+  const el = target?.closest?.("[data-graph] :is(.cg-node, .cg-kid)");
+  document.querySelectorAll("[data-graph]").forEach((g) => {
+    const on = !!el && g.contains(el);
+    g.classList.toggle("has-on", on);
+    g.querySelectorAll(".is-on").forEach((x) => x.classList.remove("is-on"));
+    if (!on) return;
+    el.classList.add("is-on");
+    const key = el.dataset.k ? "k" : "es";
+    const other = key === "k" ? "es" : "k";
+    g.querySelectorAll(`path[data-${key}="${el.dataset[key]}"]`).forEach((p) => {
+      p.classList.add("is-on");
+      g.querySelector(`a[data-${other}="${p.dataset[other]}"]`)?.classList.add("is-on");
+    });
+  });
+}
+document.addEventListener("pointerover", (e) => e.pointerType === "mouse" && traceGraph(e.target));
+document.addEventListener("focusin", (e) => e.target.matches?.(":focus-visible") && traceGraph(e.target));
+
 window.addEventListener("hashchange", () => {
   if (isDirty() && !confirm(LEAVE)) {
     history.pushState(null, "", lastHash || "#/home");

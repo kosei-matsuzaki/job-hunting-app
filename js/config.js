@@ -11,16 +11,12 @@ export const DOC_GROUPS = [
 
 export const EXTRA_DOCS = [{ path: "links.md", name: "就活サイト・対策" }];
 
-// 設問の種類。name は ES の情報の行と正典のノードの「種類」。素材で正典のノードをこれで絞り込む
-export const TOPICS = [
-  { key: "gakuchika", name: "ガクチカ", ask: "学生時代に力を入れたこと・挑戦" },
-  { key: "hardship", name: "困難・挫折", ask: "苦労した経験・困難をどう乗り越えたか" },
-  { key: "pr", name: "自己PR", ask: "自己PR・強み・人柄" },
-  { key: "team", name: "チーム", ask: "チームでの経験・リーダー経験" },
-  { key: "research", name: "研究", ask: "研究内容・卒業研究・学んでいること" },
-  { key: "motive", name: "志望動機", ask: "志望理由・なぜこの会社か・入社後にやりたいこと" },
-  { key: "skill", name: "経験・スキル", ask: "インターン・開発経験・言語・制作物" },
-  { key: "other", name: "その他", ask: "参加理由・興味のある技術・URL など" },
+// 正典のノードの分類（「> 分類: 経験」）。素材ではこの順に分けて並べる
+export const CANON_GROUPS = [
+  { name: "経験", hint: "したこと。1つの経験を1つのノードに" },
+  { name: "自分", hint: "強み・人柄・考え・好きなもの" },
+  { name: "志望", hint: "軸・やりたいこと・将来像・会社ごとの理由" },
+  { name: "基本", hint: "短い欄にそのまま入れるデータ" },
 ];
 
 // 正典: ESの元になる事実の、ただ1つのデータ。各社のESは情報の行の「元: K1-A」で事実の項目につながる

@@ -1,9 +1,9 @@
 // 正典: profile/正典.md
-// ESの元になる事実の、ただ1つのデータ。「## K1. 名前」がノード（話題）で、その下の「> 種類: …」が情報の行、
+// ESの元になる事実の、ただ1つのデータ。「## K1. 名前」がノード（話題）で、その下の「> 分類: 経験」が置き場所、
 // 「### K1-A. 名前」が事実の項目。項目の下の「> 」の行は、出典・注意・推測・未確認。文章の版は持たない。
 // 各社のESは、ノートの情報の行の「元: K1-A・K1-E」で項目につながる
 
-import { CANON_PATH, TOPICS } from "./config.js";
+import { CANON_PATH } from "./config.js";
 import { parseMeta } from "./md.js";
 import { state } from "./store.js";
 
@@ -25,7 +25,7 @@ export function parseCanon(doc) {
   for (const line of doc.text.split("\n")) {
     const m = line.match(NODE);
     if (m) {
-      node = { id: m[1], name: m[2].trim(), kinds: [], desc: [], facts: [] };
+      node = { id: m[1], name: m[2].trim(), group: "", desc: [], facts: [] };
       fact = null;
       list.push(node);
       continue;
@@ -44,7 +44,7 @@ export function parseCanon(doc) {
     }
     const text = line.replace(/^>\s?/, "");
     const meta = !fact && parseMeta(text);
-    if (meta) node.kinds = (meta.種類 || "").split(/[、,]/).map((s) => s.trim()).filter(Boolean);
+    if (meta) node.group = meta.分類 || "";
     else if (fact) {
       const n = text.match(NOTE);
       fact.notes.push(n ? { type: n[1], text: n[2] } : { type: "", text });
@@ -52,7 +52,6 @@ export function parseCanon(doc) {
   }
   for (const n of list) {
     n.desc = n.desc.join("\n").trim();
-    n.topics = TOPICS.filter((t) => n.kinds.includes(t.name)).map((t) => t.key);
     for (const f of n.facts) f.body = f.body.join("\n").trim();
     // 本人に聞きたいことの数
     n.unknown = n.facts.reduce((a, f) => a + f.notes.filter((x) => x.type === "未確認").length, 0);

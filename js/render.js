@@ -112,8 +112,8 @@ export async function render() {
     else if (name === "c" && arg) html = viewCompany(arg, sub);
     else if (name === "new") html = viewEdit(null);
     else if (name === "add") html = viewAddEvent(arg, query.get("c"), query.get("p"));
-    // 以前の「#/docs/<設問の種類>」は、その種類で絞った正典に。「#/docs/final/…」（確定版）は素材に
-    else if (name === "docs") html = arg === "canon" ? viewCanon(sub, query) : viewDocs(arg && arg !== "final" ? new URLSearchParams({ kind: arg }) : query);
+    // 以前の「#/docs/<設問の種類>」「#/docs/final/…」（確定版）は素材に
+    else if (name === "docs") html = arg === "canon" ? viewCanon(sub, query) : viewDocs();
     else if (name === "search") html = viewSearch();
     else if (name === "settings") html = viewSettings();
     else if (name === "doc") {
@@ -146,7 +146,7 @@ export async function render() {
 
 function afterRender(name, sub, arg) {
   // 素材の一覧は全部の素材の中身から作るので、まだ読んでいないものを読んでから描き直す
-  if (name === "docs") document.querySelector(".kind-chips [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  if (name === "docs") document.querySelector(".co-chips [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   if (name === "docs") loadAllDocs().then((loaded) => loaded && route().parts[0] === "docs" && render());
   if (name === "doc" && arg?.startsWith("notes/") && !state.docCache.has(CANON_PATH)) {
     getDoc(CANON_PATH).then(() => route().parts[1] === arg && render()).catch(() => {});
