@@ -104,7 +104,7 @@ export function viewHome(query = new URLSearchParams()) {
   const noDate = noDateItems(f, loose);
   const counts = { mine: mineAhead.length + noDateItems("mine", loose).length, wait: waitAhead.length + noDateItems("wait", loose).length };
   const shown = f === "mine" ? mineAhead : f === "wait" ? waitAhead : ahead;
-  const chip = (k) => `<a class="chip" href="${homeHref({ f: k, m, d })}"${k === f ? ' aria-current="true"' : ""}>${FILTERS[k]}${k ? `<span>${counts[k]}</span>` : ""}</a>`;
+  const chip = (k) => `<a href="${homeHref({ f: k, m, d })}"${k === f ? ' aria-current="true"' : ""}>${FILTERS[k]}${k ? `<span>${counts[k]}</span>` : ""}</a>`;
 
   // 期限が過ぎた予定は1行に畳む。開くと一覧と「すべて済みにする」
   const late = overdue.length && f !== "wait"
@@ -126,7 +126,7 @@ export function viewHome(query = new URLSearchParams()) {
   return `
     <header class="page-head home-head">
       <h1 class="page-title">${t.getMonth() + 1}月${t.getDate()}日<span class="wd">${WD[t.getDay()]}曜日</span></h1>
-      <nav class="seg-links home-filter" aria-label="絞り込み">${chip("")}${chip("mine")}${chip("wait")}</nav>
+      <nav class="filter home-filter" aria-label="絞り込み">${chip("")}${chip("mine")}${chip("wait")}</nav>
       <a class="btn primary fab" href="#/add${d ? `/${esc(d)}` : ""}">${ICONS.plus}<span>予定を追加</span></a>
     </header>
     <div class="dash">

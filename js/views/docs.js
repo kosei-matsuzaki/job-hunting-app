@@ -209,7 +209,7 @@ const KID_GAP = 6;
 const NODE_H = 46;
 const NODE_GAP = 10;
 const nodesOf = (x) => [...new Set(x.from.map(nodeIdOf))];
-// 「K5-B・K5-D・K13-A」→「K5-B・D K13-A」
+// 「K5-B・K5-D・K16-A」→「K5-B・D K16-A」
 const factsText = (from) => nodesOf({ from }).map((id) => [id, from.filter((k) => nodeIdOf(k) === id && k !== id).map((k) => k.split("-")[1]).join("・")].filter(Boolean).join("-")).join(" ");
 
 // 左のノードを、中心にしたESのまとまりの先頭にそろえる（なければ、つながるESの高さの平均）。並びはそのまま、重ならないように上下へずらす
@@ -273,8 +273,8 @@ function viewCanonGraph(query) {
     <header class="page-head"><h1 class="page-title">正典と派生</h1><p class="page-sub">左が正典のノード、右が各社のESです。ESから、使っているノードすべてに線がつながります。</p>
       <p class="cg-legend"><span class="cg-key is-main">中心にしたノード</span><span class="cg-key">ほかに使ったノード</span><span class="cg-key is-draft">下書き</span><a class="act" href="${docLink(CANON_PATH)}">${ICONS.doc}正典のファイル</a></p></header>`;
   if (!nodes.length || !all.length) return html + `<p class="hint">${loadingNote() || (nodes.length ? "各社のESがまだありません。" : "正典がまだありません。")}</p>`;
-  const chip = (slug, label, n) => `<a class="chip" href="${canonLink("", slug && `co=${encodeURIComponent(slug)}`)}"${slug === (co?.slug || "") ? ' aria-current="true"' : ""}>${esc(label)}<span>${n}</span></a>`;
-  html += `<nav class="chips co-chips" aria-label="企業">${chip("", "すべて", all.length)}${companies.map((c) => chip(c.slug, docName(c.path), c.n)).join("")}</nav>`;
+  const chip = (slug, label, n) => `<a href="${canonLink("", slug && `co=${encodeURIComponent(slug)}`)}"${slug === (co?.slug || "") ? ' aria-current="true"' : ""}>${esc(label)}<span>${n}</span></a>`;
+  html += `<nav class="filter co-filter" aria-label="企業で絞り込む">${ICONS.filter}${chip("", "すべて", all.length)}${companies.map((c) => chip(c.slug, docName(c.path), c.n)).join("")}</nav>`;
   if (linked.length) html += graph(nodes, linked, !!co);
   if (orphans.length) {
     html += `<details class="note-missing cg-orphans"><summary>まだ正典につないでいないES<span class="count">${orphans.length}</span></summary>

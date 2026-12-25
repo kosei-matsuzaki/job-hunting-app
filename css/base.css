@@ -24,6 +24,8 @@
   --tonal-hover: rgb(80 98 230 / 0.2);
   --on-ink: #ffffff;
   --link: #2c55c9;
+  --track: #e3e6f3;
+  --thumb: #ffffff;
   --hot: #d1263a;
   --hot-soft: #ffe9ec;
   --ok: #0b7a55;
@@ -62,6 +64,8 @@
     --tonal-hover: rgb(154 168 255 / 0.27);
     --on-ink: #10122a;
     --link: #a5b6ff;
+    --track: #1c1f40;
+    --thumb: #3a4178;
     --hot: #ff8a93;
     --hot-soft: #45203a;
     --ok: #62d6a8;
@@ -224,9 +228,16 @@ main { max-width: 680px; margin: 0 auto; padding: 14px var(--gutter) 0; }
 .ic-edit svg { width: 18px; height: 18px; }
 .ic-edit:hover { background: var(--sunk); color: var(--ink); }
 
-/* タブと絞り込み: 白いピル。選んでいるものは紺で塗る */
-.seg-links { display: inline-flex; gap: 6px; }
-.chip, .ctabs button, .note-tabs button {
+/* 絞り込み: ボタンやタブと見分けられるように、1本の溝の中で選ぶ切り替えにする。選んでいるものだけが浮く */
+.filter { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 13px; background: var(--track); }
+.filter > svg { flex: none; width: 17px; height: 17px; margin: 0 5px 0 8px; color: var(--sub); }
+.filter a { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 34px; padding: 3px 13px; border-radius: 9px; color: var(--sub); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
+.filter a span { font-size: 0.75rem; opacity: 0.8; }
+.filter a:hover { color: var(--ink); }
+.filter a[aria-current] { background: var(--thumb); box-shadow: 0 1px 3px rgb(24 30 80 / 0.16); color: var(--ink); font-weight: 700; }
+
+/* タブ: 白いピル。選んでいるものは紺で塗る */
+.ctabs button, .note-tabs button {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -244,10 +255,10 @@ main { max-width: 680px; margin: 0 auto; padding: 14px var(--gutter) 0; }
   white-space: nowrap;
   cursor: pointer;
 }
-:is(.chip, .ctabs button, .note-tabs button) span { min-width: 22px; padding: 0 6px; border-radius: 7px; background: var(--sunk); color: var(--sub); font-size: 0.75rem; font-weight: 500; line-height: 20px; text-align: center; }
-:is(.chip, .ctabs button, .note-tabs button):hover { color: var(--ink); }
-:is(.chip[aria-current], .ctabs button[aria-selected="true"]) { background: var(--fill); color: var(--on-ink); font-weight: 700; }
-:is(.chip[aria-current], .ctabs button[aria-selected="true"]) span { background: color-mix(in srgb, var(--on-ink) 20%, transparent); color: inherit; }
+:is(.ctabs button, .note-tabs button) span { min-width: 22px; padding: 0 6px; border-radius: 7px; background: var(--sunk); color: var(--sub); font-size: 0.75rem; font-weight: 500; line-height: 20px; text-align: center; }
+:is(.ctabs button, .note-tabs button):hover { color: var(--ink); }
+.ctabs button[aria-selected="true"] { background: var(--fill); color: var(--on-ink); font-weight: 700; }
+.ctabs button[aria-selected="true"] span { background: color-mix(in srgb, var(--on-ink) 20%, transparent); color: inherit; }
 
 /* ---------- 入力欄 ---------- */
 form label { display: flex; flex-direction: column; gap: 5px; margin: 14px 0; color: var(--sub); font-size: 0.8125rem; font-weight: 500; }

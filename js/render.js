@@ -146,7 +146,7 @@ export async function render() {
 
 function afterRender(name, sub, arg) {
   // 素材の一覧は全部の素材の中身から作るので、まだ読んでいないものを読んでから描き直す
-  if (name === "docs") document.querySelector(".co-chips [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  if (name === "docs") document.querySelector(".co-filter [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   if (name === "docs") loadAllDocs().then((loaded) => loaded && route().parts[0] === "docs" && render());
   if (name === "doc" && arg?.startsWith("notes/") && !state.docCache.has(CANON_PATH)) {
     getDoc(CANON_PATH).then(() => route().parts[1] === arg && render()).catch(() => {});

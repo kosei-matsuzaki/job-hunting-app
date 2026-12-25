@@ -4,9 +4,9 @@
 .docs-grid .sec { margin-top: 12px; }
 .docs-grid section > .notes ~ .sec { margin-top: 28px; }
 
-/* 企業で絞る札 */
-.co-chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(var(--gutter) * -1) 6px; padding: 4px var(--gutter) 10px; scrollbar-width: none; }
-.co-chips::-webkit-scrollbar { display: none; }
+/* 企業で絞る。狭い画面では溝の中を横に送る */
+.co-filter { display: flex; width: fit-content; max-width: 100%; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+.co-filter::-webkit-scrollbar { display: none; }
 /* 正典のノード: 1行に番号・名前・種類・数 */
 .kcards, .notes, .doc-list { overflow: hidden; margin: 0; padding: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); list-style: none; }
 .kcards li + li, .notes li + li, .doc-list li + li { border-top: 1px solid var(--line); }
@@ -151,7 +151,7 @@
   .es-card > summary .copy { grid-row: 3; grid-column: 2; justify-self: start; }
 }
 @media (min-width: 760px) {
-  .co-chips { flex-wrap: wrap; margin-inline: -4px; padding-inline: 4px; }
+  .co-filter { flex-wrap: wrap; }
   .canon-graph { grid-template-columns: 240px minmax(90px, 160px) minmax(0, 1fr); padding: 18px; }
   .cg-node-name { font-size: 0.8125rem; font-weight: 700; }
   .note-tabs, .toc { margin-inline: 0; padding-inline: 0; }

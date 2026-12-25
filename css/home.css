@@ -28,8 +28,8 @@
 .fab svg { width: 26px; height: 26px; }
 
 @media (max-width: 759px) {
-  .home-head .seg-links { display: flex; order: 3; width: 100%; }
-  .home-head .chip { flex: 1 1 auto; justify-content: center; padding: 3px 8px; }
+  .home-head .filter { display: flex; order: 3; width: 100%; }
+  .home-head .filter a { flex: 1 1 auto; justify-content: center; padding: 3px 8px; }
 }
 
 @media (min-width: 760px) {
